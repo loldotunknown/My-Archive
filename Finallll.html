@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Bug Archive Lol.unknown</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --bg:#030e16; --panel:#180c23; --muted:#3871a3; --accent:#258165;
+      --title:#e50c0c; --card-border:#7353cf; --header-blue:#407baf;
+      --tag-selected:#ffd166; --tag-selected-bg:rgba(255,209,102,0.12);
+    }
+    html,body{height:100%;margin:0;background:var(--bg);color:#eaf6f3;font-family:Inter,Segoe UI,Roboto,Arial}
+    .app{display:grid;grid-template-columns:260px 1fr;grid-template-rows:72px 1fr;grid-template-areas:"sidebar header" "sidebar main";height:100vh;overflow:hidden}
+    header{grid-area:header;display:flex;align-items:center;padding:14px 18px;background:linear-gradient(90deg,var(--header-blue), rgba(255,255,255,0.01));border-bottom:1px solid rgba(255,255,255,0.03)}
+    .sidebar{grid-area:sidebar;background:#071018;padding:14px;border-right:1px solid rgba(255,255,255,0.03);box-sizing:border-box;overflow:auto}
+    main{grid-area:main;padding:14px;overflow:auto}
+    h1{margin:0;color:var(--title);font-size:18px}
+    .controls{margin-left:auto;display:flex;gap:8px;align-items:center}
+    input[type="search"]{padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:#071018;color:#eaf6f3;font-size:13px}
+    select.sort-select{padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:#071018;color:#eaf6f3;font-size:13px;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%233871a3' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+    select.sort-select:focus{outline:none;border-color:var(--accent)}
+    select.sort-select option{background:#071018;color:#eaf6f3}
+    .btn{padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:#071018;color:var(--muted);cursor:pointer;font-size:13px}
+    .side-item{display:block;padding:10px 12px;border-radius:8px;color:var(--muted);text-decoration:none;margin-bottom:8px;font-size:14px;cursor:pointer}
+    .side-item.active{background:rgba(126,231,199,0.06);color:var(--accent);font-weight:700}
+    .grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+    .card{width:420px;background:var(--panel);border:1px solid var(--card-border);border-radius:10px;padding:12px;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;min-height:120px}
+    .card h3{margin:0;color:var(--title);font-size:16px}
+    .card p{margin:8px 0 0;color:#d6eeea;font-size:13px;line-height:1.4;max-height:6.5em;overflow:auto;padding-right:6px}
+    .time{color:var(--muted);font-size:12px;margin-top:10px}
+    .card-footer{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+    .proof-btn{background:#0b2f2a;color:var(--accent);padding:7px 10px;border-radius:8px;border:1px solid rgba(126,231,199,0.06);text-decoration:none;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:8px}
+    .proof-btn{font-size:16px;line-height:1}
+    .proof-btn.local{cursor:default}
+    .modal{position:fixed;inset:0;display:none;align-items:flex-start;justify-content:center;background:rgba(2,6,10,0.92);z-index:120;padding:20px;box-sizing:border-box}
+    .modal.open{display:flex}
+    .sheet{width:760px;max-width:calc(100% - 40px);max-height:calc(100vh - 40px);overflow:auto;background:linear-gradient(180deg,#071018,#07161b);padding:18px;border-radius:10px;box-sizing:border-box;border:1px solid rgba(255,255,255,0.03)}
+    /* sticky header inside modal */
+    .sheet header{position:sticky;top:0;z-index:6;background:linear-gradient(72deg, rgb(67 139 32 / 95%), rgb(55 180 221 / 90%));padding-bottom:10px}
+    .sheet .top-row{display:flex;align-items:center;gap:12px}
+    .sheet h2{margin:0;color:var(--title);font-size:25px}
+    .close{margin-left:auto;padding:8px 10px;border-radius:8px;background:#071018;border:1px solid rgba(255,255,255,0.02);color:var(--muted);cursor:pointer;font-size:13px}
+    .meta-block{background:rgba(255,255,255,0.02);padding:12px;border-radius:8px;margin-top:8px}
+    .meta-block .desc{font-weight:700;color:#eaf6f3;font-size:15px}
+    .meta-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px}
+    .meta-row .value{color:var(--muted);font-size:13px}
+    .tag-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+    .tag-chip{background:transparent;color:var(--muted);padding:6px 10px;border-radius:999px;font-size:12px;border:1px solid rgba(255,255,255,0.02);cursor:pointer;user-select:none;display:inline-flex;align-items:center;gap:8px}
+    /* selected tag indicator (emoji visible on tag itself) */
+    .tag-chip.selected{color:var(--tag-selected);background:var(--tag-selected-bg);border-color:rgba(255,209,102,0.18);font-weight:700}
+    .tag-chip .emoji{display:inline-block;margin-left:6px;font-size:14px;line-height:1}
+    .steps{margin-top:12px;padding-left:18px}
+    .steps li{margin:8px 0;color:#e6f6f2;font-size:14px}
+    .actual{margin-top:12px;color:#e6f6f2;font-size:14px}
+    .proof-links{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+    .proof-line{display:flex;align-items:center;gap:8px}
+    .proof-text{user-select:text;color:var(--muted);font-size:13px;word-break:break-all;padding:6px;border-radius:6px;background:rgba(255,255,255,0.01);flex:1}
+    .copy-btn{padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.03);background:#071018;color:var(--muted);cursor:pointer;font-size:12px}
+    .data-block{margin-top:12px;color:var(--muted);font-size:13px;padding:10px;border-radius:8px;background:rgba(255,255,255,0.01)}
+    .folder{border:1px solid rgba(255,255,255,0.03);border-radius:8px;margin-bottom:10px;background:rgba(255,255,255,0.01)}
+    .folder-header{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;cursor:pointer}
+    .folder-header .title{font-weight:700;color:#eaf6f3}
+    .folder-list{padding:0 12px 12px 12px;display:none}
+    .folder-row{padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.01);cursor:pointer}
+    .folder-row:last-child{border-bottom:0}
+    .star{cursor:pointer;font-size:18px;line-height:1;color:var(--muted);user-select:none;padding:0 2px}
+    .star.on{color:#ffd166}
+    .proof-btn.visited{background:rgba(255,209,102,0.22);border-color:#ffd166;box-shadow:0 0 0 1px #ffd166}
+    .proof-text.visited{color:#ffd166;box-shadow:inset 3px 0 0 #ffd166}
+    .note{color:var(--muted);font-size:13px;padding:6px 0}
+    .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:18px}
+    .tile{background:var(--panel);border:1px solid var(--card-border);border-radius:10px;padding:12px}
+    .tile .num{font-size:26px;font-weight:700;color:#eaf6f3}
+    .tile .lbl{color:var(--muted);font-size:12px;margin-top:4px}
+    .tile .sub{color:#d6eeea;font-size:12px;margin-top:2px}
+    .stats-h{margin:6px 0 8px;color:var(--title);font-size:14px}
+    .bar-row{display:flex;align-items:center;gap:10px;padding:5px 0;cursor:pointer;max-width:640px}
+    .bar-row .lbl{width:140px;font-size:13px;color:#d6eeea;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .bar-row .bar{height:12px;border-radius:6px;background:var(--accent)}
+    .bar-row .cnt{color:var(--muted);font-size:12px;min-width:24px;text-align:right}
+    .bar-row:hover .lbl{color:#fff}
+    .dup{background:var(--panel);border:1px solid var(--card-border);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .dup .pct{background:rgba(255,209,102,0.15);color:#ffd166;border-radius:999px;padding:4px 10px;font-weight:700;font-size:13px}
+    .dup .side{flex:1;min-width:220px;cursor:pointer}
+    .dup .side b{color:var(--title);font-size:14px}
+    kbd{background:#0b2f2a;color:var(--accent);border:1px solid rgba(255,255,255,0.08);border-radius:5px;padding:2px 7px;font-size:12px;font-family:inherit}
+    .help-row{display:flex;gap:12px;align-items:center;padding:6px 0;font-size:14px;color:#e6f6f2}
+    .help-row kbd{min-width:28px;text-align:center}
+    .cal-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+    .cal-title{font-size:20px;font-weight:700;color:#eaf6f3;min-width:190px;text-align:center}
+    .cal-sum{margin-left:auto;color:var(--muted);font-size:13px}
+    .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+    .cal-dow{color:var(--muted);font-size:12px;font-weight:700;text-align:center;padding:4px 0}
+    .cal-cell{min-height:100px;background:var(--panel);border:1px solid rgba(115,83,207,0.35);border-radius:8px;padding:6px;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+    .cal-cell.blank{background:transparent;border-color:transparent;cursor:default}
+    .cal-cell:not(.blank):hover{border-color:var(--card-border)}
+    .cal-cell.has{border-color:var(--card-border);background:#201033}
+    .cal-cell.today .cal-num{background:var(--accent);color:#fff;border-radius:999px;padding:1px 7px}
+    .cal-cell.sel{box-shadow:0 0 0 2px #ffd166}
+    .cal-top{display:flex;align-items:center;justify-content:space-between}
+    .cal-num{font-size:13px;font-weight:700;color:#d6eeea}
+    .cal-badge{background:rgba(255,209,102,0.18);color:#ffd166;border-radius:999px;font-size:11px;font-weight:700;padding:1px 7px}
+    .cal-chip{font-size:11px;line-height:1.3;color:#eaf6f3;background:rgba(37,129,101,0.28);border-radius:4px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .cal-chip:hover{background:rgba(37,129,101,0.6)}
+    .cal-more{font-size:11px;color:var(--muted)}
+    .cal-panel{margin-top:16px;background:var(--panel);border:1px solid var(--card-border);border-radius:10px;padding:12px}
+    .cal-panel h3{margin:0 0 8px;color:var(--title);font-size:15px}
+    .cal-row{display:flex;gap:12px;align-items:baseline;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04);cursor:pointer}
+    .cal-row:last-child{border-bottom:0}
+    .cal-row .t{color:var(--muted);font-size:12px;min-width:64px}
+    .cal-row .n{color:#d6eeea;font-size:14px}
+    .cal-row:hover .n{color:#fff}
+    .ndates{color:#ffd166;font-size:11px;margin-left:8px;white-space:nowrap}
+    .bt{border-left:2px solid var(--card-border);margin:10px 0 0 6px;padding-left:16px}
+    .bt-item{position:relative;padding:6px 0}
+    .bt-item::before{content:'';position:absolute;left:-23px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid #07161b}
+    .bt-item.first::before{background:#ffd166}
+    .bt-date{color:#eaf6f3;font-size:14px;font-weight:700}
+    .bt-label{color:#d6eeea;font-size:13px;margin-top:2px}
+    .bt-gap{color:var(--muted);font-size:12px;margin-top:2px}
+    .cal-chip.multi{box-shadow:inset 3px 0 0 #ffd166}
+    .cal-chip.link{background:rgba(255,209,102,0.45)}
+    .cal-seq{color:#ffd166;font-weight:700;margin-right:4px}
+    .cal-mini{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+    .cal-step{font-size:11px;color:#d6eeea;background:rgba(255,255,255,0.05);border-radius:999px;padding:2px 9px;cursor:pointer;border:1px solid transparent}
+    .cal-step:hover{border-color:var(--accent)}
+    .cal-step.cur{background:rgba(255,209,102,0.2);color:#ffd166;border-color:#ffd166}
+    .cal-arrow{color:var(--muted);font-size:11px}
+    .proof-list{max-width:760px;max-height:340px;overflow:auto;padding-right:4px}
+    .proof-row{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;text-decoration:none;color:#d6eeea;background:rgba(255,255,255,0.03);margin-bottom:6px;cursor:pointer;border:1px solid transparent}
+    .proof-row:hover{border-color:var(--accent);color:#fff}
+    .proof-row .pi{font-size:15px}
+    .proof-row .pl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+    .proof-row .pn{color:var(--muted);font-size:12px;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .proof-row.visited{box-shadow:inset 3px 0 0 #ffd166;color:#ffd166}
+    .cal-cell.has{border-color:var(--card-border);background:#201033}
+    .cal-cell.busy{background:#2c184d;border-color:#9b7cff}
+    .cal-cell.busy .cal-badge{background:#ffd166;color:#2a1a00}
+    .cal-chip{border-left:3px solid var(--bc,transparent)}
+    .cal-mark{margin-right:4px;color:var(--bc,#ffd166);font-weight:700}
+    .cal-lanes{margin:0 -7px}
+    .cal-lane{height:5px;margin-bottom:2px}
+    .cal-lane i{display:block;height:100%;background:var(--bc);opacity:.38;margin:0 -3px}
+    .cal-lane i.mid{opacity:.8}
+    .cal-lane i.s{opacity:1;margin-left:7px;border-radius:4px 0 0 4px}
+    .cal-lane i.f{opacity:1;margin-right:7px;border-radius:0 4px 4px 0}
+    .cal-lane i.s.f{border-radius:4px}
+    .cal-lane i.link{opacity:1;filter:brightness(1.35)}
+    .cal-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;color:var(--muted);font-size:12px}
+    .cal-legend b{color:#d6eeea}
+    .role{font-size:11px;border-radius:999px;padding:1px 8px;margin-left:8px;border:1px solid var(--bc,var(--muted));color:var(--bc,var(--muted));white-space:nowrap}
+    .cal-step.fin{color:#7ee7c7;border-color:rgba(126,231,199,.5)}
+    .cal-step.mid{background:rgba(255,255,255,0.09)}
+    .bt-sum{color:#d6eeea;font-size:13px;margin-top:6px}
+    .bt-bar{position:relative;height:26px;margin:12px 8px 2px}
+    .bt-bar .line{position:absolute;left:0;right:0;top:11px;height:4px;border-radius:2px;background:linear-gradient(90deg,#ffd166,var(--accent) 50%,#7ee7c7)}
+    .bt-bar .dot{position:absolute;top:7px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--accent);border:2px solid #07161b;box-sizing:border-box}
+    .bt-bar .dot.first{background:#ffd166}
+    .bt-bar .dot.mid{background:#bfe9dc;box-shadow:0 0 0 3px rgba(191,233,220,.25)}
+    .bt-bar .flag{position:absolute;top:0;margin-left:-4px;font-size:18px;line-height:1;color:#7ee7c7}
+    .bt-bar-lbl{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:0 2px}
+    .bt-item.mid{background:rgba(255,255,255,0.04);border-radius:6px;padding-left:8px;margin-left:-8px}
+    .bt-item.mid::before{background:#bfe9dc;box-shadow:0 0 0 3px rgba(191,233,220,.2);left:-15px}
+    .bt-item.final::before{background:#7ee7c7;box-shadow:0 0 0 3px rgba(126,231,199,.25)}
+    .bt-item.final .bt-date::after{content:'  ⚑ Latest · final';color:#7ee7c7;font-size:12px;font-weight:700}
+    .tile.click{cursor:pointer}
+    .tile.click:hover,.tile.click.on{border-color:var(--accent)}
+    .proof-panel{margin:0 0 18px;max-width:780px;background:rgba(255,255,255,0.02);border:1px solid var(--card-border);border-radius:10px;padding:12px}
+    .proof-counts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+    .pc{background:#0b2f2a;color:#d6eeea;border:1px solid transparent;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:13px}
+    .pc b{color:#fff;font-size:16px;margin-left:6px}
+    .pc.on{border-color:var(--accent)}
+    @media print{
+      html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+      body.modal-open .app{display:none!important}
+      body.modal-open .modal{position:static!important;display:block!important;background:none!important;padding:0!important}
+      body.modal-open .sheet{width:100%!important;max-width:none!important;max-height:none!important;height:auto!important;overflow:visible!important;background:#fff!important;border:0!important;padding:0!important}
+      body.modal-open .sheet header{position:static!important;background:none!important}
+      body.modal-open .sheet *{color:#000!important;background:none!important;box-shadow:none!important}
+      body.modal-open .meta-block{border:1px solid #bbb!important}
+      body.modal-open .close,body.modal-open .copy-btn,body.modal-open #modalProofs{display:none!important}
+      body.modal-open #help{display:none!important}
+      .proof-text{word-break:break-all}
+    }
+    @media (max-width:800px){ .sheet{width:100%;height:100%;max-height:100vh;border-radius:0;padding:12px} .card{width:100%} }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Bug archive app">
+    <header>
+      <div style="display:flex;align-items:center;gap:12px"><h1>lol.unknown’s Archive</h1></div>
+      <div class="controls" role="region" aria-label="controls">
+        <input id="search" type="search" placeholder="Search name, description, steps, actual..." aria-label="Search reports (excludes tags)" />
+        <label for="sortBy" style="color:var(--muted);font-size:13px;margin-left:4px;white-space:nowrap">Sort by</label>
+        <select id="sortBy" class="sort-select" aria-label="Sort reports by">
+          <option value="time-desc" selected>Time (Newest)</option>
+          <option value="time-asc">Time (Oldest)</option>
+          <option value="name-asc">Name (A–Z)</option>
+          <option value="name-desc">Name (Z–A)</option>
+        </select>
+        <input id="fileInput" type="file" accept=".json" style="display:none" />
+        <button id="loadFile" class="btn" type="button">Load JSON</button>
+        <button id="reload" class="btn" type="button">Reload bugs.json</button>
+        <button id="helpBtn" class="btn" type="button" title="Keyboard shortcuts (?)">?</button>
+        <div id="status" style="color:var(--muted);font-size:13px;margin-left:8px">No file loaded</div>
+      </div>
+    </header>
+
+    <aside class="sidebar" aria-label="Navigation">
+      <div class="side-item active" data-view="home" role="button" tabindex="0">Home</div>
+      <div class="side-item" data-view="by_month" role="button" tabindex="0">By months</div>
+      <div class="side-item" data-view="graph" role="button" tabindex="0">Graph</div>
+      <div class="side-item" data-view="timeline" role="button" tabindex="0">Timeline</div>
+      <div class="side-item" data-view="stats" role="button" tabindex="0">Stats</div>
+      <div class="side-item" data-view="favorites" role="button" tabindex="0">★ Favorites <span id="favCount" style="float:right;opacity:.75"></span></div>
+      <div class="side-item" data-view="duplicates" role="button" tabindex="0">Duplicates</div>
+
+      <div style="margin-top:18px">
+        <div style="color:var(--muted);font-size:13px;margin-bottom:8px">Tag search</div>
+        <input id="tagInput" type="search" placeholder="Type to filter tags..." aria-label="Search tags" style="padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:#071018;color:#eaf6f3;font-size:13px" />
+        <div id="tagChips" class="tag-chips" style="margin-top:10px;display:none"></div>
+      </div>
+    </aside>
+
+    <main>
+      <div id="view-home">
+        <div id="empty" style="color:var(--muted);padding:12px">Load your <strong>bugs.json</strong> using the button above to view reports.</div>
+        <div class="grid" id="bugGrid" aria-live="polite"></div>
+      </div>
+
+      <div id="view-by_month" style="display:none"><div id="monthsWrap"></div></div>
+      <div id="view-graph" style="display:none"><div style="color:var(--muted);padding:12px">Graph view (reports per month)</div><canvas id="monthChart" width="1200" height="360" style="width:100%;height:360px"></canvas></div>
+      <div id="view-timeline" style="display:none"><div id="timelineWrap"></div></div>
+      <div id="view-stats" style="display:none"><div id="statsWrap"></div></div>
+      <div id="view-favorites" style="display:none">
+        <div id="favEmpty" class="note">No favorites yet. Click the ☆ on a report to add it.</div>
+        <div class="grid" id="favGrid"></div>
+      </div>
+      <div id="view-duplicates" style="display:none">
+        <div style="display:flex;gap:10px;align-items:center;margin:4px 0 12px;flex-wrap:wrap">
+          <span class="note">Reports that look alike (similar name, description or steps).</span>
+          <label for="dupThreshold" class="note" style="margin-left:auto">Match at least</label>
+          <select id="dupThreshold" class="sort-select" aria-label="Minimum similarity">
+            <option value="0.5">50%</option><option value="0.6" selected>60%</option><option value="0.7">70%</option><option value="0.8">80%</option><option value="0.9">90%</option>
+          </select>
+        </div>
+        <div id="dupWrap"></div>
+      </div>
+    </main>
+  </div>
+
+  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="sheet" role="document" aria-label="Report details">
+      <header>
+        <div class="top-row">
+          <h2 id="modalTitle">Report</h2>
+          <button class="close" id="modalFav" type="button">☆ Favorite</button>
+          <button class="close" id="modalPrint" type="button" style="margin-left:0">🖨 Print / PDF</button>
+          <button class="close" id="modalClose" aria-label="Close report view" style="margin-left:0">Close</button>
+        </div>
+      </header>
+
+      <div class="meta-block" id="metaBlock">
+        <div class="desc" id="modalDesc"></div>
+
+        <div class="meta-row" style="margin-top:8px">
+          <div class="value" id="modalTime"></div>
+        </div>
+
+        <div id="modalProofs" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"></div>
+
+        <div style="margin-top:12px">
+          <strong style="color:#fff;font-size:13px">Proof links</strong>
+          <div id="modalProofLinks" class="proof-links"></div>
+        </div>
+      </div>
+
+      <div class="meta-block" style="margin-top:12px">
+        <h3 style="margin:0 0 8px;color:var(--title);font-size:14px">Steps to reproduce</h3>
+        <ol id="modalSteps" class="steps"></ol>
+
+        <h3 style="margin:12px 0 8px;color:var(--title);font-size:14px">Expected</h3>
+        <div id="modalActual" class="actual"></div>
+
+        <div style="margin-top:12px">
+          <strong style="color:#fff;font-size:13px">Data</strong>
+          <div id="modalData" class="data-block"></div>
+        </div>
+
+        <div style="margin-top:12px">
+          <strong style="color:#fff;font-size:13px">Tags</strong>
+          <div id="modalTagsList" class="data-block"></div>
+        </div>
+
+        <div id="modalTimeline" style="display:none;margin-top:12px">
+          <strong style="color:#fff;font-size:13px">Timeline</strong>
+          <div id="modalTimelineList" class="bt"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="proofPreview" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="sheet" style="width:520px;max-height:none">
+      <div class="top-row"><h2 style="font-size:18px">Proof</h2><button class="close" id="previewClose" type="button">Close</button></div>
+      <div id="previewBug" class="note"></div>
+      <div id="previewText" class="proof-text" style="margin-top:8px;white-space:pre-wrap;user-select:text"></div>
+      <div style="margin-top:10px"><button class="copy-btn" id="previewCopy" type="button">Copy</button></div>
+    </div>
+  </div>
+
+  <div id="help" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="sheet" style="width:420px;max-height:none">
+      <div class="top-row"><h2 style="font-size:20px">Keyboard shortcuts</h2><button class="close" id="helpClose" type="button">Close</button></div>
+      <div style="margin-top:12px">
+        <div class="help-row"><kbd>/</kbd> Search (goes to Home)</div>
+        <div class="help-row"><kbd>1</kbd>–<kbd>7</kbd> Switch tab (Home, By months, Graph, Timeline, Stats, Favorites, Duplicates)</div>
+        <div class="help-row"><kbd>f</kbd> Favorite / unfavorite the open report</div>
+        <div class="help-row"><kbd>p</kbd> Print / save the open report as PDF</div>
+        <div class="help-row"><kbd>←</kbd><kbd>→</kbd> Previous / next month (Timeline)</div>
+        <div class="help-row"><kbd>Esc</kbd> Close report / this window</div>
+        <div class="help-row"><kbd>?</kbd> Show this help</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const safe = v => v === null || v === undefined ? '' : String(v);
+
+    // state
+    let items = [];
+    let activeTagFilters = new Set();
+    let modalTagsSet = new Set();
+    const uploadedMap = new Map();
+    let currentView = 'home';
+    let currentBug = null;
+    let dupCache = null;
+    function loadSet(k){ try{ return new Set(JSON.parse(localStorage.getItem(k) || '[]')); }catch(e){ return new Set(); } }
+    function saveSet(k, set){ try{ localStorage.setItem(k, JSON.stringify(Array.from(set))); }catch(e){} }
+    const favs = loadSet('bugFavs');
+    const visited = loadSet('bugVisited');
+
+    // helpers
+    function parseTags(raw){
+      if(!raw) return [];
+      return String(raw).split(/\s+/).map(s => s.trim()).filter(Boolean).map(s => s.toLowerCase());
+    }
+    function parseProofLinks(raw){
+      if(!raw) return [];
+      return String(raw).split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    }
+    // Reads "2026-10-12 15:09", "2026-10-12T15:09", "2026-10-12-3:09 PM", "2026-10-12 3:09 pm" or a plain date
+    function parseTimeParts(t){
+      if(!t) return null;
+      const m = String(t).trim().split(/\r?\n/)[0].match(/^(\d{4})-(\d{2})-(\d{2})(?:[\sT,-]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp][Mm])?)?/);
+      if(!m) return null;
+      let h = m[4] === undefined ? 0 : Number(m[4]);
+      const ap = m[7] ? m[7].toLowerCase() : '';
+      if(ap === 'pm' && h < 12) h += 12;
+      if(ap === 'am' && h === 12) h = 0;
+      return {y:+m[1], mo:+m[2], d:+m[3], h, mi: m[5] === undefined ? 0 : +m[5], s: m[6] === undefined ? 0 : +m[6], hasTime: m[4] !== undefined, raw: m};
+    }
+    function clockStr(pp){
+      if(!pp || !pp.hasTime) return '';
+      const h12 = pp.h % 12 || 12;
+      return h12 + ':' + String(pp.mi).padStart(2, '0') + ' ' + (pp.h >= 12 ? 'PM' : 'AM');
+    }
+    // ===== multi-date Time support: every date in the Time field becomes an event =====
+    const EV_RE = /\d{4}-\d{2}-\d{2}(?:[\sT,-]+\d{1,2}:\d{2}(?::\d{2})?\s*(?:[AaPp][Mm]\b)?)?/g;
+    function mkEvent(pp, label){
+      const ts = new Date(pp.y, pp.mo - 1, pp.d, pp.h, pp.mi, pp.s).getTime();
+      if(isNaN(ts)) return null;
+      return {key: pp.raw[1] + '-' + pp.raw[2] + '-' + pp.raw[3], ts, label: label || '', pp};
+    }
+    function cleanLabel(x){ return String(x || '').replace(/^[\s\-–—:;,|()\[\]]+|[\s\-–—:;,|()\[\]]+$/g, ''); }
+    function parseEvents(raw){
+      const out = [];
+      String(raw || '').split(/\r?\n/).forEach(line => {
+        const ms = Array.from(line.matchAll(EV_RE));
+        ms.forEach((m, i) => {
+          const pp = parseTimeParts(m[0]); if(!pp) return;
+          const end = m.index + m[0].length, nxt = i + 1 < ms.length ? ms[i + 1].index : line.length;
+          let label = cleanLabel(line.slice(end, nxt));
+          if(i === 0 && !label) label = cleanLabel(line.slice(0, m.index));
+          const e = mkEvent(pp, label); if(e) out.push(e);
+        });
+      });
+      return out;
+    }
+    function fmtGap(ms){
+      const m = Math.round(ms / 60000);
+      if(m < 60) return m + ' min';
+      const h = Math.round(ms / 3600000);
+      if(h < 24) return h + ' hour' + (h === 1 ? '' : 's');
+      const d = Math.round(ms / 86400000);
+      return d + ' day' + (d === 1 ? '' : 's');
+    }
+    function evDateStr(e){
+      return new Date(e.key + 'T00:00:00Z').toLocaleDateString('en-US', {weekday:'short', day:'numeric', month:'short', year:'numeric', timeZone:'UTC'}) + (e.pp.hasTime ? ' · ' + clockStr(e.pp) : '');
+    }
+    function renderBugTimeline(b){
+      const ev = b.Events || [], box = $('modalTimeline');
+      if(ev.length < 2){ box.style.display = 'none'; $('modalTimelineList').innerHTML = ''; return; }
+      box.style.display = '';
+      const first = ev[0], last = ev[ev.length - 1];       // sorted, so last is always the latest date
+      const total = last.ts - first.ts;
+      const days = Math.round((utcMs(last.key) - utcMs(first.key)) / 864e5) + 1;
+      const short = e => new Date(e.key + 'T00:00:00Z').toLocaleDateString('en-US', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
+      let html = `<div class="bt-sum">${esc(short(first))} → <b style="color:#7ee7c7">⚑ ${esc(short(last))}</b> · ${days} day${days === 1 ? '' : 's'} in progress · ${ev.length} dates</div>`;
+      // continuous bar, dates placed in proportion to real time
+      html += '<div class="bt-bar"><div class="line"></div>' + ev.map((e, i) => {
+        const pos = total > 0 ? ((e.ts - first.ts) / total * 100) : 0;
+        if(i === ev.length - 1) return `<span class="flag" style="left:${pos}%" title="Latest date (final)">⚑</span>`;
+        return `<span class="dot ${i === 0 ? 'first' : 'mid'}" style="left:${pos}%" title="${esc(evDateStr(e))}"></span>`;
+      }).join('') + '</div>';
+      html += `<div class="bt-bar-lbl"><span>${esc(short(first))}</span><span>${esc(short(last))}</span></div>`;
+      html += '<div class="bt">' + ev.map((e, i) => {
+        const role = i === 0 ? 'first' : i === ev.length - 1 ? 'final' : 'mid';
+        let gap = 'First date';
+        if(i){ const d = e.ts - ev[i - 1].ts; gap = d <= 0 ? 'Same time as previous' : fmtGap(d) + ' after previous'; }
+        return `<div class="bt-item ${role}"><div class="bt-date">${esc(evDateStr(e))}</div>${e.label ? `<div class="bt-label">${esc(e.label)}</div>` : ''}<div class="bt-gap">${esc(gap)}</div></div>`;
+      }).join('') + '</div>';
+      $('modalTimelineList').className = ''; $('modalTimelineList').innerHTML = html;
+    }
+    const utcMs = k => Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10));
+    let activeCache = null;
+    // day -> reports in progress that day (a report is "in progress" from its first date through its latest date)
+    function getActive(){
+      if(activeCache) return activeCache;
+      const m = new Map();
+      items.forEach(it => {
+        const sp = it.Span; if(!sp) return;
+        let t = utcMs(sp.s); const end = utcMs(sp.e); let n = 0;
+        while(t <= end && n++ < 4000){ const k = new Date(t).toISOString().slice(0, 10); let l = m.get(k); if(!l){ l = []; m.set(k, l); } l.push(it); t += 864e5; }
+      });
+      return (activeCache = m);
+    }
+    // exact target of a proof, or null when it is only a note (then a preview is shown)
+    const FILE_EXT = /\.(mp4|mov|mkv|avi|webm|wmv|flv|m4v|png|jpe?g|gif|webp|bmp|svg|pdf|txt|log|zip|rar|7z|json|csv|docx?|xlsx?|pptx?|html?|mp3|wav|m4a|srt)$/i;
+    function proofHref(lnk){
+      if(/^https?:\/\//i.test(lnk) || /^file:\/\//i.test(lnk)) return lnk;
+      if(/^[a-zA-Z]:[\\\/]/.test(lnk) || /^\\\\/.test(lnk)) return 'file:///' + encodeURI(lnk.replace(/^\\\\/, '').replace(/\\/g, '/'));
+      if(/^\/[^\s]/.test(lnk) && /[\/].*\.[A-Za-z0-9]+$/.test(lnk)) return 'file://' + encodeURI(lnk);       // /home/me/clip.mp4
+      if(FILE_EXT.test(lnk) && !/^[a-z][a-z0-9+.-]*:/i.test(lnk)) return encodeURI(lnk.replace(/\\/g, '/'));   // clip.mp4, videos\clip.mp4 (next to this page)
+      return null;
+    }
+    function openPreview(x){
+      if(!x) return;
+      $('previewBug').textContent = x.it.Name;
+      $('previewText').textContent = x.l;
+      $('previewCopy').onclick = async () => { try{ await navigator.clipboard.writeText(x.l); $('previewCopy').textContent = 'Copied'; setTimeout(() => $('previewCopy').textContent = 'Copy', 1200); }catch(err){} };
+      $('proofPreview').classList.add('open'); $('proofPreview').setAttribute('aria-hidden', 'false');
+    }
+    function closePreview(){ $('proofPreview').classList.remove('open'); $('proofPreview').setAttribute('aria-hidden', 'true'); }
+
+    function prettyTime(t){
+      if(!t) return '';
+      const pp = parseTimeParts(t);
+      if(pp) return pp.raw[1] + '-' + pp.raw[2] + '-' + pp.raw[3] + (pp.hasTime ? ' ' + clockStr(pp) : '');
+      return String(t).split(/\r?\n/)[0];
+    }
+    /** Parse a Time/Data string into a comparable timestamp (ms). Returns 0 if unparseable. */
+    function parseSortableTime(t){
+      if(!t) return 0;
+      const s = String(t).trim().split(/\r?\n/)[0];
+      const pp = parseTimeParts(s);
+      if(pp){ const dt = new Date(pp.y, pp.mo - 1, pp.d, pp.h, pp.mi, pp.s); if(!isNaN(dt.getTime())) return dt.getTime(); }
+      // Prefer ISO-like "YYYY-MM-DD HH:MM" or "YYYY-MM-DDTHH:MM"
+      const m = s.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}(?::\d{2})?)/);
+      if(m){
+        const d = new Date(m[1] + 'T' + m[2]);
+        if(!isNaN(d.getTime())) return d.getTime();
+      }
+      // Fallback: try native Date parse
+      const d2 = new Date(s);
+      if(!isNaN(d2.getTime())) return d2.getTime();
+      // Last resort: string order on the raw value
+      return s;
+    }
+
+    // proof helpers: 🔗 for https links, 🖥 for everything else
+    function proofIcon(lnk){ return /^https:\/\//i.test(lnk) ? '🔗' : '🖥'; }
+    function proofBtnsHtml(proofs){
+      if(!proofs.length) return `<span style="color:var(--muted)">No proof</span>`;
+      return proofs.map(lnk => {
+        const icon = proofIcon(lnk), href = proofHref(lnk);
+        const vis = visited.has(lnk) ? ' visited' : '';
+        const dl = `data-link="${esc(lnk)}"`;
+        if(href) return `<a class="proof-btn${vis}" ${dl} href="${esc(href)}" target="_blank" rel="noopener" title="${esc(lnk)}">${icon}</a>`;
+        return `<span class="proof-btn local${vis}" ${dl} title="${esc(lnk)}">${icon}</span>`;
+      }).join(' ');
+    }
+
+    function cardEl(b){
+      const card = document.createElement('div'); card.className = 'card';
+      const on = favs.has(b.id);
+      card.innerHTML = `<div style="display:flex;gap:8px;align-items:flex-start"><h3 style="flex:1">${esc(b.Name)}</h3><span class="star${on ? ' on' : ''}" data-id="${esc(b.id)}" title="Favorite">${on ? '★' : '☆'}</span></div><p>${esc(b.Description)}</p><div class="card-footer"><div><div class="time">${esc(prettyTime(b.Time))}${(b.Events || []).length > 1 ? `<span class="ndates">⟲ ${b.Events.length} dates</span>` : ''}</div></div><div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">${proofBtnsHtml(parseProofLinks(b.Proof))}</div></div>`;
+      card.querySelector('.star').addEventListener('click', ev => { ev.stopPropagation(); toggleFav(b); });
+      card.addEventListener('click', (e) => { if(e.target.closest('.proof-btn')) return; openModal(b); });
+      return card;
+    }
+
+    // render list
+    function renderList(list){
+      const grid = $('bugGrid'); grid.innerHTML = '';
+      if(!list.length){
+        $('empty').innerHTML = items.length ? 'No reports match your search or tag filters.' : 'Load your <strong>bugs.json</strong> using the button above to view reports.';
+        $('empty').style.display = 'block'; return;
+      }
+      $('empty').style.display = 'none';
+      list.forEach(b => grid.appendChild(cardEl(b)));
+      document.querySelector('main').scrollTop = 0;
+    }
+
+    // favorites
+    function toggleFav(b){
+      if(favs.has(b.id)) favs.delete(b.id); else favs.add(b.id);
+      saveSet('bugFavs', favs);
+      refreshStars();
+      if(currentView === 'favorites') buildFavorites();
+    }
+    function updateFavCount(){
+      const n = items.filter(it => favs.has(it.id)).length;
+      $('favCount').textContent = n ? String(n) : '';
+    }
+    function refreshStars(){
+      document.querySelectorAll('.star[data-id]').forEach(el => {
+        const on = favs.has(el.dataset.id);
+        el.textContent = on ? '★' : '☆'; el.classList.toggle('on', on);
+      });
+      const mf = $('modalFav');
+      if(mf){ const on = currentBug && favs.has(currentBug.id); mf.textContent = on ? '★ Favorited' : '☆ Favorite'; }
+      updateFavCount();
+    }
+    function buildFavorites(){
+      const wrap = $('favGrid'); wrap.innerHTML = '';
+      const list = items.filter(it => favs.has(it.id)).sort(byTimeDesc);
+      $('favEmpty').style.display = list.length ? 'none' : 'block';
+      list.forEach(b => wrap.appendChild(cardEl(b)));
+    }
+
+    // remember which proofs were opened
+    document.addEventListener('click', e => {
+      const el = e.target.closest('.proof-btn[data-link], .proof-row[data-link]');
+      if(!el) return;
+      const lnk = el.getAttribute('data-link');
+      if(!visited.has(lnk)){ visited.add(lnk); saveSet('bugVisited', visited); }
+      document.querySelectorAll('[data-link]').forEach(x => { if(x.getAttribute('data-link') === lnk) x.classList.add('visited'); });
+      const on = $('statsOpenedNum'); if(on) on.textContent = String(visited.size);
+      const pn = $('pcOpenedN'); if(pn) pn.textContent = String(visited.size);
+    });
+
+    // tag chips in sidebar (only visible while typing or when filters exist)
+    function buildTagSet(){
+      const set = new Set();
+      items.forEach(it => parseTags(it.Tags).forEach(t => set.add(t)));
+      return Array.from(set).sort();
+    }
+    function populateTagChips(visibleQuery = ''){
+      const chipsWrap = $('tagChips'); const allTags = buildTagSet();
+      if(!visibleQuery || visibleQuery.trim().length === 0){
+        if(activeTagFilters.size === 0){ chipsWrap.style.display = 'none'; chipsWrap.innerHTML = ''; return; }
+      }
+      const q = visibleQuery.toLowerCase();
+      const filtered = q ? allTags.filter(t => t.includes(q)) : Array.from(activeTagFilters);
+      chipsWrap.innerHTML = ''; chipsWrap.style.display = filtered.length ? '' : 'none';
+      filtered.forEach(tag => {
+        const chip = document.createElement('div'); chip.className = 'tag-chip'; chip.dataset.tag = tag; chip.tabIndex = 0;
+        chip.innerHTML = `<span class="label">${esc(tag)}</span><span class="emoji" aria-hidden="true">${activeTagFilters.has(tag) ? '✅' : ''}</span>`;
+        if(activeTagFilters.has(tag)) chip.classList.add('selected');
+        chip.addEventListener('click', () => {
+          if(activeTagFilters.has(tag)) activeTagFilters.delete(tag); else activeTagFilters.add(tag);
+          populateTagChips($('tagInput').value.trim());
+          applyFiltersAndRender();
+          refreshModalTagSelection();
+        });
+        chipsWrap.appendChild(chip);
+      });
+      // after building chips, update modal membership visuals if modal open
+      updateModalMembershipVisuals();
+    }
+
+    // modal open/close and tag rendering inside modal
+    function openModal(b){
+      currentBug = b; refreshStars();
+      $('modalTitle').textContent = safe(b.Name);
+      $('modalDesc').textContent = safe(b.Description);
+      $('modalTime').textContent = b.Time ? prettyTime(b.Time) + ((b.Events || []).length > 1 ? '  ·  ' + b.Events.length + ' dates' : '') : '';
+      renderBugTimeline(b);
+      $('modalProofs').innerHTML = proofBtnsHtml(parseProofLinks(b.Proof));
+      $('modalProofLinks').innerHTML = buildProofLinksHtml(parseProofLinks(b.Proof));
+      $('modalSteps').innerHTML = renderStepsHtml(b.Steps);
+      $('modalActual').textContent = safe(b.Actual);
+      $('modalData').innerHTML = b.Data ? `<pre style="white-space:pre-wrap;margin:0">${esc(b.Data)}</pre>` : '<div style="color:var(--muted)">(no data)</div>';
+
+      // modal tags
+      const tags = parseTags(b.Tags);
+      modalTagsSet = new Set(tags);
+      const tagsList = $('modalTagsList'); tagsList.innerHTML = '';
+      if(tags.length){
+        tags.forEach(t => {
+          const el = document.createElement('div'); el.className = 'tag-chip'; el.dataset.tag = t; el.style.display = 'inline-flex'; el.style.margin = '4px';
+          el.innerHTML = `<span class="label">${esc(t)}</span><span class="emoji" aria-hidden="true">${activeTagFilters.has(t) ? '✅' : ''}</span>`;
+          if(activeTagFilters.has(t)) el.classList.add('selected');
+          el.addEventListener('click', () => {
+            if(activeTagFilters.has(t)) activeTagFilters.delete(t); else activeTagFilters.add(t);
+            populateTagChips($('tagInput').value.trim());
+            applyFiltersAndRender();
+            refreshModalTagSelection();
+          });
+          tagsList.appendChild(el);
+        });
+      } else {
+        tagsList.innerHTML = '<div style="color:var(--muted)">(no tags)</div>';
+      }
+
+      // show modal and update sidebar chips to reflect modal tags (visual only)
+      $('modal').classList.add('open'); $('modal').setAttribute('aria-hidden','false'); document.documentElement.style.overflow = 'hidden'; document.body.classList.add('modal-open');
+      populateTagChips($('tagInput').value.trim());
+      refreshModalTagSelection();
+      $('modalClose').focus();
+    }
+
+    function closeModal(){
+      $('modal').classList.remove('open'); $('modal').setAttribute('aria-hidden','true'); document.documentElement.style.overflow = ''; document.body.classList.remove('modal-open'); currentBug = null; refreshStars();
+      modalTagsSet = new Set();
+      populateTagChips($('tagInput').value.trim());
+    }
+
+    function refreshModalTagSelection(){
+      // update modal tag visuals (selected state + emoji)
+      const modalTags = Array.from(document.querySelectorAll('#modalTagsList .tag-chip'));
+      modalTags.forEach(el => {
+        const t = el.dataset.tag;
+        if(!t) return;
+        el.classList.toggle('selected', activeTagFilters.has(t));
+        const emoji = el.querySelector('.emoji');
+        if(emoji) emoji.textContent = activeTagFilters.has(t) ? '✅' : '';
+      });
+      // update sidebar chips selected state and emoji
+      const sideChips = Array.from(document.querySelectorAll('#tagChips .tag-chip'));
+      sideChips.forEach(chip => {
+        const t = chip.dataset.tag;
+        if(!t) return;
+        chip.classList.toggle('selected', activeTagFilters.has(t));
+        const emoji = chip.querySelector('.emoji');
+        if(emoji) emoji.textContent = activeTagFilters.has(t) ? '✅' : '';
+      });
+      // update membership visuals (subtle outline) for chips that belong to modal
+      updateModalMembershipVisuals();
+    }
+
+    function updateModalMembershipVisuals(){
+      const sideChips = Array.from(document.querySelectorAll('#tagChips .tag-chip'));
+      sideChips.forEach(chip => {
+        const t = chip.dataset.tag;
+        if(!t) return;
+        if(modalTagsSet.size && modalTagsSet.has(t)){
+          chip.style.boxShadow = 'inset 0 0 0 1px rgba(255,255,255,0.02)';
+        } else {
+          chip.style.boxShadow = '';
+        }
+      });
+    }
+
+    // small helpers for proof links and steps
+    function buildProofLinksHtml(proofLines){
+      if(!proofLines || !proofLines.length) return '<div style="color:var(--muted)">No proof links</div>';
+      return proofLines.map((lnk, idx) => `<div class="proof-line" data-idx="${idx}"><div class="proof-text${visited.has(lnk) ? ' visited' : ''}" data-link="${esc(lnk)}" tabindex="0">${proofIcon(lnk)} ${esc(lnk)}</div><button class="copy-btn" data-copy="${esc(lnk)}">Copy</button></div>`).join('');
+    }
+    function renderStepsHtml(raw){
+      if(!raw) return '<li style="color:var(--muted)">No steps provided</li>';
+      const text = String(raw).trim();
+      let parts = text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if(parts.length === 1){
+        const single = parts[0];
+        let byParen = single.split(/(?=\d+\))/).map(s=>s.trim()).filter(Boolean);
+        if(byParen.length > 1) parts = byParen;
+        else {
+          let byDot = single.split(/(?=\d+\.)/).map(s=>s.trim()).filter(Boolean);
+          if(byDot.length > 1) parts = byDot;
+          else if(single.includes(' - ')) parts = single.split(' - ').map(s=>s.trim()).filter(Boolean);
+          else if(single.includes(';')) parts = single.split(';').map(s=>s.trim()).filter(Boolean);
+          else if(single.includes('. ')) {
+            const sents = single.split(/(?<=\.)\s+/).map(s=>s.trim()).filter(Boolean);
+            if(sents.length > 1) parts = sents;
+          }
+        }
+      }
+      return parts.map(p => `<li>${esc(p)}</li>`).join('');
+    }
+
+    // event handlers
+    $('modalClose').addEventListener('click', closeModal);
+    $('modal').addEventListener('click', (e) => { if(e.target === $('modal')) closeModal(); });
+    document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closeModal(); });
+
+    document.addEventListener('click', async (e) => {
+      const copyBtn = e.target.closest('.copy-btn');
+      if(copyBtn){
+        const text = copyBtn.getAttribute('data-copy') || '';
+        try{ await navigator.clipboard.writeText(text); const prev = copyBtn.textContent; copyBtn.textContent = 'Copied'; setTimeout(()=> copyBtn.textContent = prev, 1200); }catch(err){
+          const parent = copyBtn.closest('.proof-line'); if(parent){ const txt = parent.querySelector('.proof-text'); if(txt){ const range = document.createRange(); range.selectNodeContents(txt); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range); } }
+        }
+        return;
+      }
+    });
+
+         // months view (collapsible)
+    function buildMonthsView(){
+      const wrap = $('monthsWrap'); wrap.innerHTML = ''; const map = {};
+      items.forEach(it => {
+        const d = String(it.Time || it.Data || '');
+        const m = (d.match(/^(\d{4}-\d{2})/) || [null, 'Unknown'])[1];
+        (map[m] = map[m] || []).push(it);
+      });
+      const keys = Object.keys(map).sort((a,b) => b.localeCompare(a));
+      if(!keys.length){ wrap.innerHTML = '<div style="color:var(--muted)">No items</div>'; return; }
+      keys.forEach(k => {
+        const folder = document.createElement('div'); folder.className = 'folder';
+        const header = document.createElement('div'); header.className = 'folder-header';
+        const monthLabel = k === 'Unknown'
+          ? k
+          : new Date(k + '-01T00:00:00Z').toLocaleDateString('en-US', {
+              month: 'long',
+              year: 'numeric',
+              timeZone: 'UTC'
+            });
+        header.innerHTML = `<div class="title">${monthLabel}</div><div style="color:var(--muted)">${map[k].length} reports</div>`;
+        const list = document.createElement('div'); list.className = 'folder-list'; list.style.display = 'none';
+        map[k].forEach(it => {
+          const row = document.createElement('div'); row.className = 'folder-row';
+          row.innerHTML = `<div style="font-weight:700;color:var(--title)">${esc(it.Name)}</div><div style="color:var(--muted);font-size:13px;margin-top:6px">${esc(prettyTime(it.Time))}</div>`;
+          row.addEventListener('click', (ev) => { ev.stopPropagation(); openModal(it); });
+          list.appendChild(row);
+        });
+        header.addEventListener('click', () => { list.style.display = list.style.display === 'none' ? 'block' : 'none'; });
+        folder.appendChild(header); folder.appendChild(list); wrap.appendChild(folder);
+        if(k === openMonthKey){ list.style.display = 'block'; folder.dataset.open = '1'; }
+      });
+      const target = wrap.querySelector('[data-open="1"]');
+      openMonthKey = null;
+      if(target) target.scrollIntoView({block:'start'});
+    }
+
+
+
+    // graph
+    function monthKey(it){
+      const d = String(it.Time || it.Data || '');
+      const m = d.match(/^(\d{4}-\d{2})/);
+      return m ? m[1] : 'Unknown';
+    }
+    let graphBars = [];
+    let openMonthKey = null;
+    function drawGraph(){
+      const canvas = $('monthChart'); if(!canvas) return;
+      const W = canvas.clientWidth, H = canvas.clientHeight;
+      if(!W || !H) return;
+      graphBars = [];
+      const ctx = canvas.getContext('2d'); const counts = {};
+      items.forEach(it => { const m = monthKey(it); counts[m] = (counts[m] || 0) + 1; });
+      const keys = Object.keys(counts).sort((a,b) => a === 'Unknown' ? 1 : b === 'Unknown' ? -1 : a.localeCompare(b));
+      const values = keys.map(k => counts[k]);
+      const DPR = window.devicePixelRatio || 1;
+      canvas.width = W * DPR; canvas.height = H * DPR;
+      ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,W,H);
+
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#258165';
+      ctx.font = '16px Inter, Arial'; ctx.fillStyle = '#ffd166'; ctx.textAlign = 'left';
+      ctx.fillText('Reports per month', 16, 22);
+
+      if(!keys.length){
+        ctx.font = '14px Inter, Arial'; ctx.fillStyle = '#9fb0bf';
+        ctx.fillText('No data loaded', 16, 56); return;
+      }
+
+      const left = 44, right = 16, top = 40, bottom = 64;
+      const chartW = W - left - right, chartH = H - top - bottom;
+      const maxV = Math.max(...values);
+      const steps = Math.min(maxV, 5);
+      const niceMax = Math.ceil(maxV / steps) * steps;
+      ctx.font = '12px Inter, Arial'; ctx.textAlign = 'right';
+      for(let i=0;i<=steps;i++){
+        const v = niceMax * i / steps;
+        const y = top + chartH - (v / niceMax) * chartH;
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(left + chartW, y); ctx.stroke();
+        ctx.fillStyle = '#9fb0bf'; ctx.fillText(String(v), left - 8, y + 4);
+      }
+
+      const slot = chartW / keys.length;
+      const barW = Math.min(60, Math.max(8, slot * 0.6));
+      const skipEvery = Math.max(1, Math.ceil(16 / slot));
+      keys.forEach((k, idx) => {
+        const v = values[idx];
+        const x = left + slot * idx + (slot - barW) / 2;
+        const h = (v / niceMax) * chartH, y = top + chartH - h;
+        ctx.fillStyle = accent; ctx.fillRect(x, y, barW, h);
+        graphBars.push({k, x: left + slot * idx, w: slot, y: top, h: chartH});
+        ctx.fillStyle = '#eaf6f3'; ctx.textAlign = 'center'; ctx.font = '12px Inter, Arial';
+        if(slot >= 18) ctx.fillText(String(v), x + barW / 2, y - 6);
+        if(idx % skipEvery === 0){
+          ctx.save(); ctx.translate(x + barW / 2, top + chartH + 14); ctx.rotate(-Math.PI / 4);
+          ctx.textAlign = 'right'; ctx.fillStyle = '#9fb0bf'; ctx.fillText(k, 0, 0); ctx.restore();
+        }
+      });
+      ctx.strokeStyle = 'rgba(255,255,255,0.15)'; ctx.beginPath(); ctx.moveTo(left, top + chartH); ctx.lineTo(left + chartW, top + chartH); ctx.stroke();
+    }
+    function barAt(e){
+      const r = $('monthChart').getBoundingClientRect();
+      const px = e.clientX - r.left, py = e.clientY - r.top;
+      return graphBars.find(b => px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h);
+    }
+    $('monthChart').addEventListener('click', e => {
+      const b = barAt(e); if(!b) return;
+      openMonthKey = b.k; showView('by_month');
+    });
+    $('monthChart').addEventListener('mousemove', e => { $('monthChart').style.cursor = barAt(e) ? 'pointer' : 'default'; });
+    window.addEventListener('resize', () => { if($('view-graph').style.display !== 'none') drawGraph(); });
+
+    // ===== extra views: timeline, stats, duplicates =====
+    function tsOf(it){ const raw = it.Time || it.Data; if(!raw) return null; const x = parseSortableTime(raw); return typeof x === 'number' ? x : null; }
+    function byTimeDesc(a, b){ const ta = tsOf(a), tb = tsOf(b); if(ta === null && tb === null) return 0; if(ta === null) return 1; if(tb === null) return -1; return tb - ta; }
+    function dayKey(it){ const m = String(it.Time || it.Data || '').match(/^(\d{4}-\d{2}-\d{2})/); return m ? m[1] : 'Unknown'; }
+    const fmtDay = k => new Date(k + 'T00:00:00Z').toLocaleDateString('en-US', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
+    const fmtMonth = k => new Date(k + '-01T00:00:00Z').toLocaleDateString('en-US', {month:'long', year:'numeric', timeZone:'UTC'});
+
+    const _today = new Date();
+    let calYear = _today.getFullYear(), calMonth = _today.getMonth(), calSelected = null;
+    const p2 = n => String(n).padStart(2, '0');
+    const dayStr = (y, m, d) => y + '-' + p2(m + 1) + '-' + p2(d);
+    function calMove(delta){
+      calMonth += delta;
+      while(calMonth < 0){ calMonth += 12; calYear--; }
+      while(calMonth > 11){ calMonth -= 12; calYear++; }
+      calSelected = null; buildTimeline();
+    }
+    function byTimeAsc(a, b){ const ta = tsOf(a), tb = tsOf(b); if(ta === null && tb === null) return 0; if(ta === null) return 1; if(tb === null) return -1; return ta - tb; }
+
+    const LANE_COLORS = ['#7ee7c7', '#ffd166', '#6aa8ff', '#ff8fab', '#b794f6', '#f4a261', '#9be564', '#4dd0e1'];
+    function bugColor(id){ let h = 0; String(id).split('').forEach(c => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return LANE_COLORS[h % LANE_COLORS.length]; }
+    const ROLE_MARK = {start: '▶', mid: '◆', final: '⚑'};
+    const ROLE_TXT = {single: 'Reported', start: 'Started', mid: 'Mid date', final: 'Final date ⚑', run: 'In progress'};
+
+    // everything that is in progress on day k, with the role it plays that day
+    function dayEntries(k){
+      const act = getActive().get(k) || [];
+      return act.map(it => {
+        const sp = it.Span, evs = it.Events.filter(e => e.key === k);
+        const role = !sp.multi ? 'single' : k === sp.s ? 'start' : k === sp.e ? 'final' : evs.length ? 'mid' : 'run';
+        const dayNo = Math.round((utcMs(k) - utcMs(sp.s)) / 864e5) + 1, total = Math.round((utcMs(sp.e) - utcMs(sp.s)) / 864e5) + 1;
+        return {it, role, evs, dayNo, total};
+      }).sort((x, y) => (x.evs.length ? x.evs[0].ts : Infinity) - (y.evs.length ? y.evs[0].ts : Infinity) || x.it.Name.localeCompare(y.it.Name));
+    }
+
+    function buildTimeline(){
+      const wrap = $('timelineWrap'); wrap.innerHTML = '';
+      const active = getActive();
+      const undated = items.filter(it => !it.Span);
+
+      const first = new Date(calYear, calMonth, 1);
+      const startDow = first.getDay(), dim = new Date(calYear, calMonth + 1, 0).getDate();
+      const todayKey = dayStr(_today.getFullYear(), _today.getMonth(), _today.getDate());
+      const mStart = dayStr(calYear, calMonth, 1), mEnd = dayStr(calYear, calMonth, dim);
+      const monthIds = new Set(); let peak = 0, peakDay = null;
+      for(let d = 1; d <= dim; d++){
+        const l = active.get(dayStr(calYear, calMonth, d));
+        if(l){ l.forEach(x => monthIds.add(x.id)); if(l.length > peak){ peak = l.length; peakDay = d; } }
+      }
+
+      // months each report is in progress in (for the dropdown counts) + year range
+      const ymIds = {}; const yrs = [_today.getFullYear(), calYear];
+      items.forEach(it => {
+        const sp = it.Span; if(!sp) return;
+        let y = +sp.s.slice(0, 4), m = +sp.s.slice(5, 7); const ey = +sp.e.slice(0, 4), em = +sp.e.slice(5, 7);
+        yrs.push(y, ey);
+        while(y < ey || (y === ey && m <= em)){ const ym = y + '-' + p2(m); (ymIds[ym] || (ymIds[ym] = new Set())).add(it.id); if(++m > 12){ m = 1; y++; } }
+      });
+      const minY = Math.min(...yrs), maxY = Math.max(...yrs);
+      const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      const monthOpts = monthNames.map((nm, i) => { const st = ymIds[calYear + '-' + p2(i + 1)]; return `<option value="${i}"${i === calMonth ? ' selected' : ''}>${nm}${st ? ' (' + st.size + ')' : ''}</option>`; }).join('');
+      let yearOpts = ''; for(let y = minY; y <= maxY; y++) yearOpts += `<option value="${y}"${y === calYear ? ' selected' : ''}>${y}</option>`;
+      const sumTxt = monthIds.size + ' report' + (monthIds.size === 1 ? '' : 's') + ' in progress this month' + (peak > 1 ? ' · most at once: ' + peak + ' (day ' + peakDay + ')' : '');
+      let html = `<div class="cal-bar"><select id="calMonthSel" class="sort-select" aria-label="Month" style="font-size:15px;font-weight:700">${monthOpts}</select><select id="calYearSel" class="sort-select" aria-label="Year" style="font-size:15px;font-weight:700">${yearOpts}</select><button class="btn" id="calToday" type="button">Today</button><button class="btn" id="calLatest" type="button" title="Jump to the newest date of any report">Latest date</button><div class="cal-sum">${sumTxt}</div></div>`;
+
+      // lanes: one continuous bar per multi-date report, kept on the same row across the whole month
+      const spans = items.filter(it => it.Span && it.Span.multi && it.Span.s <= mEnd && it.Span.e >= mStart)
+        .sort((x, y) => x.Span.s.localeCompare(y.Span.s) || y.Span.e.localeCompare(x.Span.e) || x.Name.localeCompare(y.Name));
+      const laneEnd = [], laneOf = new Map();
+      spans.forEach(it => { let j = laneEnd.findIndex(e => e < it.Span.s); if(j < 0){ j = laneEnd.length; laneEnd.push(it.Span.e); } else laneEnd[j] = it.Span.e; laneOf.set(it.id, j); });
+      const lanesN = Math.min(4, laneEnd.length);
+
+      const cellMap = new Map();
+      html += '<div class="cal-grid">' + ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(w => `<div class="cal-dow">${w}</div>`).join('');
+      for(let i = 0; i < startDow; i++) html += '<div class="cal-cell blank"></div>';
+      for(let d = 1; d <= dim; d++){
+        const k = dayStr(calYear, calMonth, d), ents = dayEntries(k); cellMap.set(k, ents);
+        const cls = 'cal-cell' + (ents.length ? ' has' : '') + (ents.length > 1 ? ' busy' : '') + (k === todayKey ? ' today' : '') + (k === calSelected ? ' sel' : '');
+        let lanes = '';
+        if(lanesN){
+          const slot = new Array(lanesN).fill(null);
+          ents.forEach(x => { const j = laneOf.get(x.it.id); if(j !== undefined && j < lanesN) slot[j] = x; });
+          lanes = '<div class="cal-lanes">' + slot.map(x => {
+            if(!x) return '<div class="cal-lane"></div>';
+            const c = x.role === 'start' ? 's' : x.role === 'final' ? 'f' : x.role === 'mid' ? 'mid' : '';
+            return `<div class="cal-lane"><i class="${c}" data-id="${esc(x.it.id)}" style="--bc:${bugColor(x.it.id)}"></i></div>`;
+          }).join('') + '</div>';
+        }
+        // names are shown on the days that carry a date (start / mid / final / single); multi-date reports first
+        const named = ents.map((x, idx) => ({x, idx})).filter(o => o.x.evs.length).sort((p, q) => (q.x.role !== 'single') - (p.x.role !== 'single')).slice(0, 2);
+        const chips = named.map(({x, idx}) => {
+          const tip = x.it.Name + ' – ' + ROLE_TXT[x.role] + (x.evs[0].label ? ' (' + x.evs[0].label + ')' : '') + (x.it.Span.multi ? ' · day ' + x.dayNo + ' of ' + x.total : '');
+          return `<div class="cal-chip" data-k="${k}" data-i="${idx}" data-id="${esc(x.it.id)}" style="--bc:${bugColor(x.it.id)}" title="${esc(tip)}">${ROLE_MARK[x.role] ? `<span class="cal-mark">${ROLE_MARK[x.role]}</span>` : ''}${esc(x.it.Name)}</div>`;
+        }).join('');
+        const rest = ents.length - named.length;
+        html += `<div class="${cls}" data-day="${k}"><div class="cal-top"><span class="cal-num">${d}</span>${ents.length ? `<span class="cal-badge" title="${ents.length} in progress">${ents.length}</span>` : ''}</div>${lanes}${chips}${rest > 0 ? `<div class="cal-more">+${rest} more in progress</div>` : ''}</div>`;
+      }
+      html += '</div>';
+      html += '<div class="cal-legend"><span><b>▶</b> started</span><span><b>◆</b> mid date</span><span><b>⚑</b> latest date = final</span><span>bar = report in progress (mid days lighter)</span><span>number = reports in progress that day</span><span>brighter cell = 2+ at once</span></div>';
+      if(undated.length) html += `<div class="note" style="margin-top:10px">${undated.length} report${undated.length === 1 ? ' has' : 's have'} no readable date. <a href="#" id="calUndated" style="color:var(--accent)">Show</a></div>`;
+
+      // selected day panel
+      let sel = null, heading = '';
+      if(calSelected === 'Unknown'){ sel = undated.map(it => ({it, role: 'single', evs: [], dayNo: 1, total: 1})); heading = 'Reports with no readable date'; }
+      else if(calSelected){ sel = cellMap.get(calSelected) || dayEntries(calSelected); heading = 'In progress on ' + new Date(calSelected + 'T00:00:00Z').toLocaleDateString('en-US', {weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:'UTC'}) + ' · ' + sel.length + ' report' + (sel.length === 1 ? '' : 's'); }
+      const shortDate = e => new Date(e.key + 'T00:00:00Z').toLocaleDateString('en-US', Object.assign({day:'numeric', month:'short', timeZone:'UTC'}, +e.key.slice(0, 4) !== calYear ? {year:'numeric'} : {})) + (e.pp.hasTime ? ', ' + clockStr(e.pp) : '');
+      const miniTl = x => '<div class="cal-mini">' + x.it.Events.map((e, j, arr) => `<span class="cal-step${j === arr.length - 1 ? ' fin' : (j > 0 ? ' mid' : '')}${e.key === calSelected ? ' cur' : ''}" data-k="${e.key}" title="Go to this date">${j === arr.length - 1 ? '⚑ ' : ''}${esc(shortDate(e))}</span>`).join('<span class="cal-arrow">→</span>') + '</div>';
+      if(sel){
+        html += `<div class="cal-panel"><h3>${esc(heading)}</h3>` + (sel.length ? sel.map((x, i) => `<div class="cal-row" data-i="${i}" style="--bc:${bugColor(x.it.id)}"><span class="t">${esc(x.evs.length ? clockStr(x.evs[0].pp) : '')}</span><div style="flex:1;min-width:0"><div><span class="n">${esc(x.it.Name)}</span><span class="role">${esc(x.role === 'run' ? 'In progress · day ' + x.dayNo + ' of ' + x.total : (ROLE_TXT[x.role] + (x.it.Span && x.it.Span.multi ? ' · day ' + x.dayNo + ' of ' + x.total : '')))}</span>${x.evs[0] && x.evs[0].label ? `<span class="note" style="margin-left:8px">${esc(x.evs[0].label)}</span>` : ''}</div>${x.it.Events.length > 1 ? miniTl(x) : ''}</div>${favs.has(x.it.id) ? '<span style="color:#ffd166">★</span>' : ''}</div>`).join('') : '<div class="note">Nothing in progress on this day.</div>') + '</div>';
+      } else {
+        html += '<div class="note" style="margin-top:12px">Click a day to see everything in progress on it. Hover a name or bar to light up that report’s whole timeline.</div>';
+      }
+      wrap.innerHTML = html;
+
+      $('calMonthSel').addEventListener('change', e => { calMonth = +e.target.value; calSelected = null; buildTimeline(); });
+      $('calYearSel').addEventListener('change', e => { calYear = +e.target.value; calSelected = null; buildTimeline(); });
+      $('calToday').addEventListener('click', () => { calYear = _today.getFullYear(); calMonth = _today.getMonth(); calSelected = todayKey; buildTimeline(); });
+      $('calLatest').addEventListener('click', () => {
+        let k = null; items.forEach(it => { if(it.Span && (!k || it.Span.e > k)) k = it.Span.e; });
+        if(!k) return;
+        calYear = +k.slice(0, 4); calMonth = +k.slice(5, 7) - 1; calSelected = k; buildTimeline();
+      });
+      wrap.querySelectorAll('.cal-cell[data-day]').forEach(c => c.addEventListener('click', () => { calSelected = c.dataset.day; buildTimeline(); }));
+      const light = (id, on) => wrap.querySelectorAll('.cal-chip,.cal-lane i').forEach(o => { if(o.dataset.id === id) o.classList.toggle('link', on); });
+      wrap.querySelectorAll('.cal-chip').forEach(c => {
+        c.addEventListener('click', ev => { ev.stopPropagation(); openModal(cellMap.get(c.dataset.k)[+c.dataset.i].it); });
+        c.addEventListener('mouseenter', () => light(c.dataset.id, true));
+        c.addEventListener('mouseleave', () => light(c.dataset.id, false));
+      });
+      wrap.querySelectorAll('.cal-lane i').forEach(i => {
+        i.addEventListener('mouseenter', () => light(i.dataset.id, true));
+        i.addEventListener('mouseleave', () => light(i.dataset.id, false));
+      });
+      wrap.querySelectorAll('.cal-row').forEach(r => r.addEventListener('click', () => openModal(sel[+r.dataset.i].it)));
+      wrap.querySelectorAll('.cal-step').forEach(st => st.addEventListener('click', ev => {
+        ev.stopPropagation();
+        const k = st.dataset.k; calYear = +k.slice(0, 4); calMonth = +k.slice(5, 7) - 1; calSelected = k; buildTimeline();
+      }));
+      const un = $('calUndated'); if(un) un.addEventListener('click', ev => { ev.preventDefault(); calSelected = 'Unknown'; buildTimeline(); });
+    }
+
+    let proofOpen = false, proofFilter = 'all';
+    function buildStats(){
+      const wrap = $('statsWrap'); const total = items.length;
+      if(!total){ wrap.innerHTML = '<div class="note">No items</div>'; return; }
+      const now = Date.now(), nd = new Date();
+      const ym = nd.getFullYear() + '-' + String(nd.getMonth() + 1).padStart(2, '0');
+      let week = 0, thisMonth = 0, withProof = 0;
+      const months = {}, tags = {};
+      items.forEach(it => {
+        const t = tsOf(it); if(t !== null && t <= now + 864e5 && now - t <= 7 * 864e5) week++;
+        const m = monthKey(it); months[m] = (months[m] || 0) + 1; if(m === ym) thisMonth++;
+        if(parseProofLinks(it.Proof).length) withProof++;
+        parseTags(it.Tags).forEach(g => { tags[g] = (tags[g] || 0) + 1; });
+      });
+      const top = o => Object.entries(o).filter(([k]) => k !== 'Unknown').sort((a, b) => b[1] - a[1])[0];
+      const bm = top(months);
+      // busiest day = most reports in progress at once (first date -> latest date of each report)
+      let bd = null; getActive().forEach((l, k) => { if(!bd || l.length > bd[1]) bd = [k, l.length]; });
+      const todayK = dayStr(nd.getFullYear(), nd.getMonth(), nd.getDate());
+      const workingToday = (getActive().get(todayK) || []).length;
+      const monthCount = Object.keys(months).filter(k => k !== 'Unknown').length || 1;
+      const avg = ((total - (months['Unknown'] || 0)) / monthCount).toFixed(1);
+      const favN = items.filter(it => favs.has(it.id)).length;
+      const tagList = Object.entries(tags).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+      // proofs: link = starts with https (🔗), local = everything else (🖥)
+      const allProofs = [];
+      items.slice().sort(byTimeDesc).forEach(it => parseProofLinks(it.Proof).forEach(l => allProofs.push({it, l})));
+      const isLink = x => proofIcon(x.l) === '🔗';
+      const linkN = allProofs.filter(isLink).length, localN = allProofs.length - linkN;
+      const owner = new Map(); allProofs.forEach(x => { if(!owner.has(x.l)) owner.set(x.l, x); });
+      const openedList = () => Array.from(visited).reverse().map(l => owner.get(l)).filter(Boolean);
+      const proofTile = `<div class="tile click${proofOpen ? ' on' : ''}" id="proofTile" role="button" tabindex="0" title="Click to see your proofs"><div class="num">${allProofs.length}</div><div class="lbl">Proofs · click to view</div><div class="sub">🔗 ${linkN} link · 🖥 ${localN} local</div></div>`;
+      const tile = (num, lbl, sub) => `<div class="tile"><div class="num">${esc(String(num))}</div><div class="lbl">${esc(lbl)}</div>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</div>`;
+      let html = '<div class="tiles">'
+        + tile(total, 'Total reports')
+        + tile(week, 'Last 7 days')
+        + tile(thisMonth, 'This month')
+        + tile(avg, 'Average per month')
+        + tile(bm ? bm[1] : 0, 'Busiest month', bm ? fmtMonth(bm[0]) : '')
+        + tile(workingToday, 'In progress today', 'reports between first and latest date')
+        + tile(bd ? bd[1] : 0, 'Most in progress at once', bd ? fmtDay(bd[0]) : '')
+        + proofTile
+        + tile(favN, 'Favorites', tagList.length + ' different tags')
+        + `<div class="tile click" id="openedTile" role="button" tabindex="0" title="Click to see the proofs you opened"><div class="num" id="statsOpenedNum">${visited.size}</div><div class="lbl">Proofs you opened</div><button class="btn" id="statsClear" type="button" style="margin-top:8px">Clear marks</button></div>`
+        + '</div>';
+      html += '<h3 class="stats-h">Most-used tags <span class="note">(click a tag to filter Home)</span></h3>';
+      const topTags = tagList.slice(0, 10), maxN = topTags.length ? topTags[0][1] : 1;
+      html += topTags.length ? topTags.map(([g, n]) => `<div class="bar-row" data-tag="${esc(g)}"><div class="lbl" title="${esc(g)}">${esc(g)}</div><div style="flex:1"><div class="bar" style="width:${Math.max(3, n / maxN * 100)}%"></div></div><div class="cnt">${n}</div></div>`).join('') : '<div class="note">No tags yet</div>';
+      // panel shown when "Proofs" is clicked: counts + every proof; each row opens that exact file/link
+      html = html.replace('<h3 class="stats-h">Most-used tags', `<div id="proofPanel" class="proof-panel" style="display:${proofOpen ? 'block' : 'none'}"><div class="proof-counts"><button class="pc" data-f="all" type="button">All proofs<b>${allProofs.length}</b></button><button class="pc" data-f="link" type="button">🔗 Link proofs<b>${linkN}</b></button><button class="pc" data-f="local" type="button">🖥 Local proofs<b>${localN}</b></button><button class="pc" data-f="opened" type="button">Opened<b id="pcOpenedN">${visited.size}</b></button></div><div id="proofRows" class="proof-list"></div></div><h3 class="stats-h">Most-used tags`);
+      wrap.innerHTML = html;
+      let rowsData = [];
+      const proofRow = x => {
+        const href = proofHref(x.l), vis = visited.has(x.l) ? ' visited' : '';
+        const inner = `<span class="pi">${proofIcon(x.l)}</span><span class="pl">${esc(x.l.replace(/^https?:\/\/(www\.)?/i, ''))}</span><span class="pn">${esc(x.it.Name)}</span>`;
+        if(href) return `<a class="proof-row${vis}" data-link="${esc(x.l)}" href="${esc(href)}" target="_blank" rel="noopener" title="${esc(x.l)}">${inner}</a>`;
+        rowsData.push(x);
+        return `<div class="proof-row note${vis}" data-link="${esc(x.l)}" data-pi="${rowsData.length - 1}" title="Note only – click to preview">${inner}</div>`;
+      };
+      const renderProofRows = () => {
+        rowsData = [];
+        const list = proofFilter === 'link' ? allProofs.filter(isLink) : proofFilter === 'local' ? allProofs.filter(x => !isLink(x)) : proofFilter === 'opened' ? openedList() : allProofs;
+        $('proofRows').innerHTML = list.length ? list.map(proofRow).join('') : '<div class="note">Nothing here.</div>';
+        $('proofRows').querySelectorAll('.proof-row.note').forEach(r => r.addEventListener('click', () => openPreview(rowsData[+r.dataset.pi])));
+        wrap.querySelectorAll('.pc').forEach(b2 => b2.classList.toggle('on', b2.dataset.f === proofFilter));
+      };
+      renderProofRows();
+      wrap.querySelectorAll('.pc').forEach(b2 => b2.addEventListener('click', () => { proofFilter = b2.dataset.f; renderProofRows(); }));
+      const togglePanel = open => { proofOpen = open; $('proofPanel').style.display = open ? 'block' : 'none'; $('proofTile').classList.toggle('on', open); if(open) $('proofPanel').scrollIntoView({block: 'nearest'}); };
+      $('proofTile').addEventListener('click', () => { if(proofOpen && proofFilter !== 'all'){ proofFilter = 'all'; renderProofRows(); } else togglePanel(!proofOpen); });
+      $('proofTile').addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('proofTile').click(); } });
+      $('openedTile').addEventListener('click', e => { if(e.target.closest('#statsClear')) return; proofFilter = 'opened'; renderProofRows(); togglePanel(true); });
+      wrap.querySelectorAll('.bar-row').forEach(r => r.addEventListener('click', () => {
+        activeTagFilters = new Set([r.dataset.tag]);
+        $('tagInput').value = '';
+        showView('home'); populateTagChips(''); applyFiltersAndRender();
+      }));
+      $('statsClear').addEventListener('click', () => {
+        visited.clear(); saveSet('bugVisited', visited);
+        document.querySelectorAll('[data-link].visited').forEach(x => x.classList.remove('visited'));
+        buildStats();
+      });
+    }
+
+    function toks(str){ return new Set(String(str || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(w => w.length > 2)); }
+    function jac(a, b){ if(!a.size || !b.size) return 0; let i = 0; a.forEach(x => { if(b.has(x)) i++; }); return i / (a.size + b.size - i); }
+    function computeDups(){
+      const info = items.map(it => ({it, name: toks(it.Name), all: toks([it.Name, it.Description, it.Steps, it.Actual].join(' ')), norm: String(it.Name).toLowerCase().replace(/\s+/g, ' ').trim()}));
+      const pairs = [];
+      for(let i = 0; i < info.length; i++) for(let j = i + 1; j < info.length; j++){
+        const a = info[i], b = info[j];
+        const sc = (a.norm && a.norm === b.norm) ? 1 : Math.max(jac(a.name, b.name), jac(a.all, b.all));
+        if(sc >= 0.5) pairs.push({a: a.it, b: b.it, s: sc});
+      }
+      return pairs.sort((x, y) => y.s - x.s);
+    }
+    function buildDuplicates(){
+      const wrap = $('dupWrap'); wrap.innerHTML = '';
+      if(!items.length){ wrap.innerHTML = '<div class="note">No items</div>'; return; }
+      if(!dupCache) dupCache = computeDups();
+      const min = parseFloat($('dupThreshold').value) || 0.6;
+      const list = dupCache.filter(p => p.s >= min);
+      if(!list.length){ wrap.innerHTML = '<div class="note">No similar reports found at this level.</div>'; return; }
+      list.slice(0, 200).forEach(p => {
+        const row = document.createElement('div'); row.className = 'dup';
+        const side = it => `<div class="side"><b>${esc(it.Name)}</b><div class="note">${esc(prettyTime(it.Time))}</div></div>`;
+        row.innerHTML = `<div class="pct">${Math.round(p.s * 100)}%</div>${side(p.a)}${side(p.b)}`;
+        const sides = row.querySelectorAll('.side');
+        sides[0].addEventListener('click', () => openModal(p.a));
+        sides[1].addEventListener('click', () => openModal(p.b));
+        wrap.appendChild(row);
+      });
+      if(list.length > 200) wrap.insertAdjacentHTML('beforeend', `<div class="note">Showing the 200 closest of ${list.length} pairs. Raise the match level to narrow it.</div>`);
+    }
+    $('dupThreshold').addEventListener('change', buildDuplicates);
+
+    function refreshActiveView(){
+      const v = currentView;
+      if(v === 'by_month') buildMonthsView();
+      else if(v === 'graph') drawGraph();
+      else if(v === 'timeline') buildTimeline();
+      else if(v === 'stats') buildStats();
+      else if(v === 'favorites') buildFavorites();
+      else if(v === 'duplicates') buildDuplicates();
+    }
+
+    // search & wiring
+    $('search').addEventListener('input', () => applyFiltersAndRender());
+    $('tagInput').addEventListener('input', (e) => { const q = e.target.value.trim(); populateTagChips(q); if(q) applyFiltersAndRender(); });
+    $('sortBy').addEventListener('change', () => applyFiltersAndRender());
+
+    function applyFiltersAndRender(){
+      const q = $('search').value.trim().toLowerCase();
+      let list = items.slice();
+      if(activeTagFilters.size){
+        list = list.filter(it => {
+          const tags = parseTags(it.Tags);
+          for(const t of activeTagFilters){ if(!tags.includes(t)) return false; }
+          return true;
+        });
+      }
+      if(q){
+        list = list.filter(i => (safe(i.Name)+' '+safe(i.Description)+' '+safe(i.Steps)+' '+safe(i.Actual)).toLowerCase().includes(q));
+      }
+
+      // Sort
+      const sortKey = ($('sortBy') && $('sortBy').value) || 'time-desc';
+      list.sort((a, b) => {
+        if(sortKey === 'name-asc'){
+          return safe(a.Name).localeCompare(safe(b.Name), undefined, {sensitivity:'base'});
+        }
+        if(sortKey === 'name-desc'){
+          return safe(b.Name).localeCompare(safe(a.Name), undefined, {sensitivity:'base'});
+        }
+        // time-based
+        const ta = parseSortableTime(a.Time || a.Data);
+        const tb = parseSortableTime(b.Time || b.Data);
+        if(typeof ta === 'number' && typeof tb === 'number'){
+          return sortKey === 'time-asc' ? ta - tb : tb - ta;
+        }
+        // mixed or string fallback
+        const sa = String(ta), sb = String(tb);
+        return sortKey === 'time-asc' ? sa.localeCompare(sb) : sb.localeCompare(sa);
+      });
+
+      renderList(list);
+      refreshActiveView();
+      updateFavCount();
+    }
+
+    const VIEWS = ['home','by_month','graph','timeline','stats','favorites','duplicates'];
+    function showView(view){
+      currentView = view;
+      document.querySelector('main').scrollTop = 0;
+      VIEWS.forEach(v => { $('view-' + v).style.display = v === view ? '' : 'none'; });
+      document.querySelectorAll('.side-item').forEach(si => si.classList.toggle('active', si.dataset.view === view));
+      refreshActiveView();
+    }
+    document.querySelectorAll('.side-item').forEach(si => {
+      si.addEventListener('click', () => showView(si.dataset.view));
+      si.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); showView(si.dataset.view); } });
+    });
+
+    // modal buttons
+    $('modalFav').addEventListener('click', () => { if(currentBug) toggleFav(currentBug); });
+    $('modalPrint').addEventListener('click', () => window.print());
+
+    // help + keyboard shortcuts
+    const openHelp = () => { $('help').classList.add('open'); $('help').setAttribute('aria-hidden', 'false'); };
+    const closeHelp = () => { $('help').classList.remove('open'); $('help').setAttribute('aria-hidden', 'true'); };
+    $('helpBtn').addEventListener('click', openHelp);
+    $('helpClose').addEventListener('click', closeHelp);
+    $('previewClose').addEventListener('click', closePreview);
+    $('proofPreview').addEventListener('click', e => { if(e.target === $('proofPreview')) closePreview(); });
+    $('help').addEventListener('click', e => { if(e.target === $('help')) closeHelp(); });
+    document.addEventListener('keydown', e => {
+      const tag = (e.target.tagName || '').toLowerCase();
+      const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
+      if(e.key === 'Escape'){ closeHelp(); closePreview(); if(typing) e.target.blur(); return; }
+      if(typing || e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key;
+      if(k === '?'){ e.preventDefault(); openHelp(); }
+      else if(k === '/'){ e.preventDefault(); closeModal(); showView('home'); $('search').focus(); }
+      else if(/^[1-7]$/.test(k)){ closeModal(); showView(VIEWS[Number(k) - 1]); }
+      else if((k === 'f' || k === 'F') && currentBug){ toggleFav(currentBug); }
+      else if((k === 'p' || k === 'P') && currentBug){ e.preventDefault(); window.print(); }
+      else if(currentView === 'timeline' && !currentBug && (k === 'ArrowLeft' || k === 'ArrowRight')){ e.preventDefault(); calMove(k === 'ArrowLeft' ? -1 : 1); }
+    });
+
+    // file load / reload
+    $('loadFile').addEventListener('click', () => $('fileInput').click());
+    $('fileInput').addEventListener('change', e => {
+      const f = e.target.files[0]; if(!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try{
+          const data = JSON.parse(ev.target.result);
+          if(!Array.isArray(data)) throw new Error('JSON is not an array');
+          items = normalizeRows(data);
+          $('status').textContent = `Loaded ${items.length} items`;
+          populateTagChips($('tagInput').value.trim());
+          applyFiltersAndRender();
+        }catch(err){ $('status').textContent = 'Invalid JSON file'; console.error(err); }
+      };
+      reader.readAsText(f); e.target.value = '';
+    });
+    $('reload').addEventListener('click', async () => {
+      $('status').textContent = 'Loading bugs.json…';
+      try{
+        const res = await fetch('bugs.json', {cache:'no-store'});
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if(!Array.isArray(data)) throw new Error('JSON is not an array');
+        items = normalizeRows(data);
+        $('status').textContent = `Loaded ${items.length} items`;
+        populateTagChips($('tagInput').value.trim());
+        applyFiltersAndRender();
+      }catch(err){ $('status').textContent = 'Failed to load bugs.json — use Load JSON'; console.error(err); }
+    });
+
+    function normalizeRows(data){
+      dupCache = null; activeCache = null;
+      return data.map(row => {
+        const rawTime = row.Time || row['Time'] || '';
+        const firstLineTime = String(rawTime).split(/\r?\n/)[0] || '';
+        return {
+          Name: row.Name || row['Name'] || '',
+          Description: row.Description || row['Description'] || '',
+          Steps: row.Steps || row['Steps'] || row['Steps to reproduce'] || '',
+          Actual: row.Actual || row['Actual'] || '',
+          Proof: row.Proof || row['Proof'] || '',
+          Data: row.Data || row['Data'] || row['Date'] || '',
+          Tags: row.Tags || row['Tags'] || '',
+          Time: firstLineTime,
+          TimeRaw: String(rawTime)
+        };
+      }).map(o => {
+        o.id = o.Name + '|' + o.Time;
+        let ev = parseEvents(o.TimeRaw);
+        if(!ev.length){ const pp = parseTimeParts(o.Data); const e = pp && mkEvent(pp, ''); if(e) ev = [e]; }
+        o.Events = ev.sort((a, b) => a.ts - b.ts);
+        // continuous span: first date -> latest date (the latest is always the final point)
+        o.Span = o.Events.length ? {s: o.Events[0].key, e: o.Events[o.Events.length - 1].key, multi: o.Events[0].key !== o.Events[o.Events.length - 1].key} : null;
+        return o;
+      });
+    }
+
+    // initial
+    $('status').textContent = 'No file loaded';
+    showView('home');
+  </script>
+</body>
+</html>
