@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Bug Archive Lol.unknown</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --bg:#030e16; --panel:#180c23; --muted:#3871a3; --accent:#258165;
+      --title:#e50c0c; --card-border:#7353cf; --header-blue:#407baf;
+      --tag-selected:#ffd166; --tag-selected-bg:rgba(255,209,102,0.12);
+    }
+    html,body{height:100%;margin:0;background:var(--bg);color:#eaf6f3;font-family:Inter,Segoe UI,Roboto,Arial; cursor: crosshair;}
+    
+    /* HIDE ALL SCROLLBARS GLOBALLY */
+    ::-webkit-scrollbar { display: none; width: 0px; height: 0px; }
+    * { -ms-overflow-style: none; scrollbar-width: none; }
+    
+    /* HACKER MATRIX CANVAS */
+    #matrixCanvas { position: fixed; inset: 0; z-index: -2; opacity: 0.15; pointer-events: none; }
+    
+    /* Background Aurora */
+    body::before {
+      content:''; position:fixed; border-radius:50%; pointer-events:none; z-index:0; filter:blur(80px); opacity:.35;
+      width:520px;height:520px; background:radial-gradient(circle, #258165, transparent 70%);
+      top:-120px;left:-100px; animation:aurora1 7s ease-in-out infinite alternate; animation-play-state:paused;
+    }
+    
+    @keyframes aurora1 { from{transform:translate(0,0) scale(1)} to {transform:translate(60px,40px) scale(1.15)} }
+    body.is-active::before { animation-play-state:running; }
+    @media (prefers-reduced-motion:reduce){ body::before{animation:none} }
+    
+    header,main,.sidebar{position:relative;z-index:1}
+    .app{display:grid;grid-template-columns:1fr;grid-template-rows:72px 1fr;grid-template-areas:"header" "main";height:100vh;overflow:hidden}
+    header{grid-area:header;display:flex;align-items:center;padding:14px 18px;background:linear-gradient(90deg,var(--header-blue), rgba(255,255,255,0.01));border-bottom:1px solid rgba(255,255,255,0.03)}
+    
+    /* SIDEBAR */
+    .sidebar{
+      position:fixed;left:0;top:0;width:260px;height:100vh; transform:translateX(-260px);
+      transition:transform .25s cubic-bezier(.4,0,.2,1); z-index:300;
+      background:#071018;padding:14px 14px 14px 22px; border-right:1px solid rgba(255,255,255,0.1);
+      box-sizing:border-box;overflow:auto;
+    }
+    .sidebar.open{ transform:translateX(0); box-shadow:8px 0 40px rgba(0,0,0,.7); }
+    .sidebar-backdrop{
+      position:fixed;inset:0; background:rgba(0,0,0,0); z-index:299; pointer-events:none; transition:background .25s;
+    }
+    .sidebar-backdrop.open{ background:rgba(0,5,10,.55); pointer-events:auto; }
+    .sidebar-tab{
+      position:fixed;left:0;top:50%;transform:translateY(-50%); width:18px;height:64px;
+      background:rgba(37,129,101,.85); border-radius:0 8px 8px 0; z-index:298;
+      display:flex;align-items:center;justify-content:center; cursor:crosshair;
+      transition:width .18s, background .18s, opacity .25s; writing-mode:vertical-rl;
+      font-size:16px;color:#fff; box-shadow:3px 0 12px rgba(0,0,0,.4);
+    }
+    .sidebar-tab:hover{ width:24px; background:var(--accent); }
+    .sidebar-tab.hidden{ opacity:0; pointer-events:none; }
+    main{grid-area:main;padding:14px;overflow:auto}
+    h1{margin:0;color:var(--title);font-size:18px; text-shadow: 0 0 8px rgba(229,12,12,0.5);}
+    .controls{margin-left:auto;display:flex;gap:8px;align-items:center}
+    input[type="search"]{padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:#071018;color:#eaf6f3;font-size:13px; cursor:crosshair;}
+    
+    select.sort-select{padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:#071018;color:#eaf6f3;font-size:13px;cursor:crosshair;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%233871a3' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+    select.sort-select:focus{outline:none;border-color:var(--accent)}
+    select.sort-select option{background:#071018;color:#eaf6f3}
+    
+    .btn{padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:#071018;color:var(--muted);cursor:crosshair;font-size:13px}
+    .side-item{display:block;padding:10px 12px;border-radius:8px;color:var(--muted);text-decoration:none;margin-bottom:8px;font-size:14px;cursor:crosshair}
+    .side-item.active{background:rgba(126,231,199,0.06);color:var(--accent);font-weight:700; border-left: 3px solid var(--accent);}
+    
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px;margin-top:12px}
+    
+    /* CLEAN ROUNDED CARDS */
+    .card{
+      position:relative; background:rgba(24,12,35,0.65); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+      border:1px solid var(--card-border); border-radius: 10px; padding:12px; box-sizing:border-box;
+      cursor:crosshair; display:flex; flex-direction:column; min-height:120px; overflow:hidden; z-index:0;
+      transition: all 0.2s ease;
+    }
+    
+    /* Glitch Hover Effect */
+    .card:hover {
+      animation: glitchJitter 0.2s linear infinite;
+      border-color: #00ffff;
+      box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+    }
+    @keyframes glitchJitter {
+      0% { transform: translate(0) }
+      20% { transform: translate(-1px, 1px) }
+      40% { transform: translate(-1px, -1px) }
+      60% { transform: translate(1px, 1px) }
+      80% { transform: translate(1px, -1px) }
+      100% { transform: translate(0) }
+    }
+    .card:hover h3 { text-shadow: 2px 0 red, -2px 0 blue; }
+
+    .card h3{margin:0;color:var(--title);font-size:16px}
+    .card p{margin:8px 0 0;color:#d6eeea;font-size:13px;line-height:1.4;max-height:6.5em;overflow:auto;padding-right:6px}
+    .time{color:var(--muted);font-size:12px;margin-top:10px; cursor:crosshair; transition: color 0.2s; display:inline-block;}
+    .time:hover{color:#fff;}
+    .card-footer{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+    
+    /* PROOF BUTTONS (Main Menu & Modal) - REVERTED TO OG SIZE */
+    .proof-btn{
+      background:#0b2f2a; color:var(--accent); 
+      padding: 0 10px; 
+      height: 32px;
+      min-width: 34px;
+      border-radius: 8px; /* Rounded square, not pill */
+      border: 1px solid rgba(126,231,199,0.06);
+      text-decoration: none; font-weight: 700; font-size: 16px;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: all 0.2s; box-sizing: border-box;
+    }
+    .proof-btn.local{cursor:default}
+    .proof-btn:hover{ background: rgba(37,129,101,0.4); border-color: var(--accent); color: #fff;}
+    
+    /* VISITED STATE (Exact match to 2nd img) */
+    .proof-btn.visited {
+      background: rgba(255, 209, 102, 0.1);
+      border: 1.5px solid #ffd166;
+      color: #ffd166;
+    }
+
+    /* CLEAN ROUNDED MODAL */
+    .modal{position:fixed;inset:0;display:none;align-items:flex-start;justify-content:center;background:rgba(2,6,10,0.92);z-index:120;padding:20px;box-sizing:border-box}
+    .modal.open{display:flex}
+    
+    .sheet{
+      width:760px;max-width:calc(100% - 40px);max-height:calc(100vh - 40px);overflow:auto;
+      background:rgba(10, 5, 20, 0.85); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+      padding:18px;box-sizing:border-box; border:1px solid rgba(255, 105, 180, 0.2); border-radius: 10px;
+      position: relative;
+    }
+    
+    /* FIXED MODAL HEADER GAP */
+    .sheet header{ position:sticky;top:0;z-index:6; background:linear-gradient(72deg, rgba(200, 30, 120, 0.85), rgba(30, 80, 200, 0.85)); padding:12px 18px; border-radius:8px; margin:-18px -18px 12px -18px; }
+    .sheet .top-row{display:flex;align-items:center;gap:12px}
+    .sheet h2{margin:0;color:#ffd166;font-size:25px; line-height:1.2;}
+    
+    .close{ margin-left:auto;padding:8px 10px;border-radius:8px; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.1); color:#fff;cursor:crosshair;font-size:13px; backdrop-filter:blur(4px); transition:background .2s; }
+    .close:hover{ background:rgba(0,0,0,0.5); }
+    
+    .meta-block{background:rgba(255,255,255,0.02);padding:12px;border-radius:8px;margin-top:8px}
+    .meta-block .desc{font-weight:700;color:#eaf6f3;font-size:15px;cursor:crosshair; transition:background 0.2s; padding:4px; min-height: 40px;}
+    .meta-block .desc:hover{background:rgba(255,255,255,0.05);}
+    .meta-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px}
+    .meta-row .value{color:var(--muted);font-size:13px;cursor:crosshair; transition:color 0.2s;}
+    .meta-row .value:hover{color:#fff;}
+    
+    .tag-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+    .tag-chip{background:transparent;color:var(--muted);padding:6px 10px;border-radius:999px;font-size:12px;border:1px solid rgba(255,255,255,0.02);cursor:crosshair;user-select:none;display:inline-flex;align-items:center;gap:8px}
+    .tag-chip.selected{color:var(--tag-selected);background:var(--tag-selected-bg);border-color:rgba(255,209,102,0.18);font-weight:700}
+    
+    .steps{margin-top:12px;padding-left:18px}
+    .steps li{margin:8px 0;color:#e6f6f2;font-size:14px;cursor:crosshair; transition:background 0.2s; padding:4px; border-radius:4px;}
+    .steps li:hover{background:rgba(255,255,255,0.05);}
+    .actual{margin-top:12px;color:#e6f6f2;font-size:14px;cursor:crosshair; transition:background 0.2s; padding:4px; min-height: 20px;}
+    .actual:hover{background:rgba(255,255,255,0.05);}
+    .proof-links{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+    .proof-line{display:flex;align-items:center;gap:8px}
+    .proof-text{user-select:text;color:var(--muted);font-size:13px;word-break:break-all;padding:6px;border-radius:6px;background:rgba(255,255,255,0.01);flex:1;cursor:crosshair; transition:background 0.2s;}
+    .proof-text:hover{background:rgba(255,255,255,0.05);}
+    .proof-text.visited { border-left: 3px solid #ffd166; color: #ffd166; background: rgba(255,209,102,0.05); }
+    .copy-btn{padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.03);background:#071018;color:var(--muted);cursor:crosshair;font-size:12px}
+    .data-block{margin-top:12px;color:var(--muted);font-size:13px;padding:10px;border-radius:8px;background:rgba(255,255,255,0.01); min-height: 40px;}
+    
+    .folder{border:1px solid rgba(255,255,255,0.03);border-radius:8px;margin-bottom:10px;background:rgba(255,255,255,0.01)}
+    .folder-header{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;cursor:crosshair}
+    .folder-header .title{font-weight:700;color:#eaf6f3}
+    .folder-list{padding:0 12px 12px 12px;display:none}
+    .folder-row{padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.01);cursor:crosshair}
+    .folder-row:last-child{border-bottom:0}
+    .star{cursor:crosshair;font-size:18px;line-height:1;color:var(--muted);user-select:none;padding:0 2px}
+    .star.on{color:#ffd166}
+    
+    .note{color:var(--muted);font-size:13px;padding:6px 0}
+    #toast {
+      position: fixed; bottom: 20px; right: 20px; background:var(--bg); border:1px solid var(--accent); color:var(--accent); padding: 12px 24px;
+      font-weight: 700; font-size: 14px; box-shadow: 0 0 15px rgba(37,129,101,0.5); z-index: 9999;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s; transform: translateY(20px);
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    
+    /* TILES WITH NEON ICONS */
+    .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:18px}
+    .tile{
+      position:relative; background:rgba(24,12,35,0.65); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+      border:1px solid var(--card-border); border-radius:10px; padding:12px; overflow:hidden; z-index:0;
+    }
+    .tile .icon { font-size: 24px; margin-bottom: 8px; filter: drop-shadow(0 0 5px var(--accent)); }
+    .tile .num{font-size:26px;font-weight:700;color:#eaf6f3; font-family: monospace;}
+    .tile .lbl{color:var(--muted);font-size:12px;margin-top:4px}
+    .tile .sub{color:#d6eeea;font-size:12px;margin-top:2px}
+    
+    .stats-h{margin:16px 0 8px;color:var(--title);font-size:14px}
+    .bar-row{display:flex;align-items:center;gap:10px;padding:5px 0;cursor:crosshair;max-width:640px}
+    .bar-row .lbl{width:140px;font-size:13px;color:#d6eeea;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .bar-row .bar{height:12px;border-radius:6px;background:var(--accent)}
+    .bar-row .cnt{color:var(--muted);font-size:12px;min-width:24px;text-align:right}
+    
+    /* ACHIEVEMENTS */
+    .achievements-wrap{display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;}
+    .achievement { background: rgba(24,12,35,0.65); border: 1px solid var(--card-border); border-radius: 8px; padding: 10px 14px; display:flex; align-items:center; gap:10px; font-size:13px; font-weight:700; color:#fff;}
+    .achievement.unlocked { border-color: var(--accent); box-shadow: 0 0 10px rgba(37,129,101,0.3); }
+    .achievement.locked { opacity: 0.5; filter: grayscale(1); }
+    .achievement .icon { font-size: 20px; }
+
+    /* DUPLICATES VS LAYOUT */
+    .dup{background:rgba(24,12,35,0.65);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid var(--card-border);border-radius:10px;padding:14px;margin-bottom:10px;display:flex;gap:20px;align-items:center;}
+    .dup .pct{background:rgba(255,209,102,0.15);color:#ffd166;border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px; border: 1px solid rgba(255,209,102,0.4);}
+    .dup .side{flex:1;min-width:0;cursor:crosshair; text-align:left; padding: 10px; border-radius: 6px; background: rgba(255,255,255,0.02); transition: background 0.2s;}
+    .dup .side:hover { background: rgba(255,255,255,0.06); }
+    .dup .side b{color:var(--title);font-size:14px; display:block; margin-bottom:6px;}
+    .dup .vs { font-size: 20px; color: var(--accent); font-weight: 900; text-shadow: 0 0 10px var(--accent); }
+
+    .graph-nav{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+    .graph-btn{padding:8px 12px;border-radius:8px;background:rgba(24,12,35,0.65);color:var(--muted);border:1px solid var(--card-border);cursor:crosshair;font-size:13px;font-weight:700;transition:all 0.2s}
+    .graph-btn:hover{background:rgba(37,129,101,0.2);color:#fff}
+    .graph-btn.active{background:rgba(37,129,101,0.4);color:#fff;border-color:var(--accent);box-shadow:0 0 10px rgba(37,129,101,0.5)}
+
+    /* TIMELINE RESTORED */
+    .cal-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+    .cal-sum{margin-left:auto;color:var(--muted);font-size:13px}
+    .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+    .cal-dow{color:var(--muted);font-size:12px;font-weight:700;text-align:center;padding:4px 0}
+    .cal-cell{min-height:100px;background:rgba(24,12,35,0.65);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid rgba(115,83,207,0.35);border-radius:8px;padding:6px;box-sizing:border-box;cursor:crosshair;display:flex;flex-direction:column;gap:3px}
+    .cal-cell.blank{background:transparent;border-color:transparent;cursor:default;backdrop-filter:none;-webkit-backdrop-filter:none}
+    .cal-cell:not(.blank):hover{border-color:var(--card-border)}
+    .cal-cell.has{border-color:var(--card-border);background:#201033}
+    .cal-cell.today .cal-num{background:var(--accent);color:#fff;border-radius:999px;padding:1px 7px}
+    .cal-cell.sel{box-shadow:0 0 0 2px #ffd166}
+    .cal-top{display:flex;align-items:center;justify-content:space-between}
+    .cal-num{font-size:13px;font-weight:700;color:#d6eeea}
+    .cal-badge{background:rgba(255,209,102,0.18);color:#ffd166;border-radius:999px;font-size:11px;font-weight:700;padding:1px 7px}
+    .cal-chip{font-size:11px;line-height:1.3;color:#eaf6f3;background:rgba(37,129,101,0.28);border-radius:4px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; border-left: 3px solid var(--bc,transparent);}
+    .cal-chip:hover{background:rgba(37,129,101,0.6)}
+    .cal-more{font-size:11px;color:var(--muted)}
+    .cal-panel{margin-top:16px;background:rgba(24,12,35,0.65);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid var(--card-border);border-radius:10px;padding:12px}
+    .cal-panel h3{margin:0 0 8px;color:var(--title);font-size:15px}
+    .cal-row{display:flex;gap:12px;align-items:baseline;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04);cursor:crosshair}
+    .cal-row:last-child{border-bottom:0}
+    .cal-row .t{color:var(--muted);font-size:12px;min-width:64px}
+    .cal-row .n{color:#d6eeea;font-size:14px}
+    .cal-row:hover .n{color:#fff}
+    .cal-mark{margin-right:4px;color:var(--bc,#ffd166);font-weight:700}
+    .cal-lanes{margin:0 -7px}
+    .cal-lane{height:5px;margin-bottom:2px}
+    .cal-lane i{display:block;height:100%;background:var(--bc);opacity:.38;margin:0 -3px}
+    .cal-lane i.mid{opacity:.8}
+    .cal-lane i.s{opacity:1;margin-left:7px;border-radius:4px 0 0 4px}
+    .cal-lane i.f{opacity:1;margin-right:7px;border-radius:0 4px 4px 0}
+    .cal-lane i.s.f{border-radius:4px}
+    .cal-lane i.link{opacity:1;filter:brightness(1.35)}
+    .cal-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;color:var(--muted);font-size:12px}
+    .cal-legend b{color:#d6eeea}
+    
+    /* FIXED TIMELINE MINI PILLS */
+    .role{font-size:10px;border-radius:999px;padding:1px 8px;margin-left:8px;border:1px solid var(--bc,var(--muted));color:var(--bc,var(--muted));white-space:nowrap; background: rgba(0,0,0,0.2);}
+    .cal-mini{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px}
+    
+    /* CALENDAR PILLS */
+    .cal-step{font-size:11px;color:#d6eeea;background:rgba(255,255,255,0.08);border-radius:999px;padding:3px 10px;cursor:pointer;border:1px solid transparent;white-space:nowrap; transition: all 0.2s;}
+    .cal-step:hover{border-color:var(--accent); background: rgba(255,255,255,0.12);}
+    .cal-step.cur{background:rgba(255,209,102,0.15);color:#ffd166;border-color:#ffd166; font-weight:700;}
+    .cal-step.fin{color:#7ee7c7;border-color:rgba(126,231,199,.8); background: rgba(126,231,199,0.1);}
+    .cal-step.mid{background:rgba(255,255,255,0.05)}
+    .cal-arrow{color:var(--muted);font-size:11px; margin:0 2px; opacity: 0.6;}
+
+    /* MODAL TIMELINE FIX */
+    .bt-sum{color:#d6eeea;font-size:13px;margin-top:6px;}
+    .bt-bar{position:relative;height:26px;margin:12px 8px 2px; display:block !important; width:100%; z-index: 10;}
+    .bt-bar .line{position:absolute;left:0;right:0;top:11px;height:4px;background:linear-gradient(90deg,#ffd166,var(--accent) 50%,#7ee7c7); z-index:1;}
+    .bt-bar .dot{position:absolute;top:7px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--accent);border:2px solid #07161b;box-sizing:border-box; z-index:2;}
+    .bt-bar .dot.first{background:#ffd166}
+    .bt-bar .dot.mid{background:#bfe9dc;box-shadow:0 0 0 3px rgba(191,233,220,.25)}
+    .bt-bar .flag{position:absolute;top:0;margin-left:-4px;font-size:18px;line-height:1;color:#7ee7c7; z-index:2;}
+    .bt-bar-lbl{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:0 2px; margin-bottom: 15px;}
+    .bt{border-left:2px solid var(--card-border);margin:10px 0 0 6px;padding-left:16px; display:block !important;}
+    .bt-item{position:relative;padding:6px 0}
+    .bt-item::before{content:'';position:absolute;left:-23px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid #07161b; z-index: 2;}
+    .bt-item.first::before{background:#ffd166}
+    .bt-item.final::before{background:#7ee7c7;box-shadow:0 0 0 3px rgba(126,231,199,.25)}
+    .bt-date{color:#eaf6f3;font-size:14px;font-weight:700}
+    .bt-gap{color:var(--muted);font-size:12px;margin-top:2px}
+    .bt-item.final .bt-date::after{content:'  ⚑ Latest · final';color:#7ee7c7;font-size:12px;font-weight:700}
+
+    /* FIXED PROOFS LIST */
+    .proof-panel{margin:0 0 18px;max-width:780px;background:rgba(24,12,35,0.65);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid var(--card-border);border-radius:10px;padding:12px}
+    .proof-counts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+    .pc{background:#0b2f2a;color:#d6eeea;border:1px solid transparent;border-radius:8px;padding:8px 12px;cursor:crosshair;font-size:13px}
+    .pc b{color:#fff;font-size:16px;margin-left:6px}
+    .pc.on{border-color:var(--accent)}
+    .proof-list{max-width:760px;max-height:340px;overflow-y:auto;padding-right:4px;}
+    .proof-list::-webkit-scrollbar { display: none; }
+    .proof-row{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:6px;text-decoration:none;color:#d6eeea;background:rgba(255,255,255,0.02);margin-bottom:6px;cursor:crosshair;border:1px solid rgba(255,255,255,0.05); transition: background 0.2s, border-color 0.2s;}
+    .proof-row:hover{border-color:var(--accent); background: rgba(255,255,255,0.05); color:#fff}
+    .proof-row .pi{font-size:16px; width: 20px; text-align: center; flex-shrink: 0;}
+    .proof-row .pl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px; font-family: monospace;}
+    .proof-row .pn{color:var(--muted);font-size:12px;max-width:35%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; text-align: right; flex-shrink: 0;}
+    .proof-row.visited{box-shadow:inset 3px 0 0 #ffd166;color:#ffd166}
+
+    /* NEON CIRCULAR CLICK RIPPLE */
+    .click-ripple {
+      position: fixed; border: 2px solid #00ffff; border-radius: 50%;
+      width: 10px; height: 10px; margin-left: -5px; margin-top: -5px;
+      pointer-events: none; z-index: 10000;
+      animation: rippleEffect 0.6s ease-out forwards;
+    }
+    @keyframes rippleEffect {
+      0% { transform: scale(1); opacity: 1; box-shadow: 0 0 10px #00ffff; }
+      100% { transform: scale(15); opacity: 0; box-shadow: 0 0 50px #00ffff; }
+    }
+
+    @media (max-width:800px){ .sheet{width:100%;height:100%;max-height:100vh;border-radius:0;padding:12px} .card{width:100%} }
+  </style>
+</head>
+<body>
+  <canvas id="matrixCanvas"></canvas>
+
+  <div class="app" role="application" aria-label="Bug archive app">
+    <header>
+      <div style="display:flex;align-items:center;gap:12px"><h1 id="mainTitle">lol.unknown's Archive</h1></div>
+      <div class="controls" role="region" aria-label="controls">
+        <input id="search" type="search" placeholder="Search name, description, steps, actual..." aria-label="Search reports (excludes tags)" />
+        <label for="sortBy" style="color:var(--muted);font-size:13px;margin-left:4px;white-space:nowrap">Sort by</label>
+        <select id="sortBy" class="sort-select" aria-label="Sort reports by">
+          <option value="time-desc" selected>Time (Newest)</option>
+          <option value="time-asc">Time (Oldest)</option>
+          <option value="name-asc">Name (A–Z)</option>
+          <option value="name-desc">Name (Z–A)</option>
+        </select>
+        <input id="fileInput" type="file" accept=".json" style="display:none" />
+        <button id="loadFile" class="btn" type="button">Load JSON</button>
+        <button id="reload" class="btn" type="button">Reload bugs.json</button>
+        <button id="chooseFile" class="btn" type="button" style="display:none">Choose file…</button>
+        <button id="helpBtn" class="btn" type="button" title="Keyboard shortcuts (?)">?</button>
+        <div id="status" style="color:var(--muted);font-size:13px;margin-left:8px">No file loaded</div>
+      </div>
+    </header>
+
+    <aside class="sidebar" aria-label="Navigation">
+      <div class="side-item active" data-view="home" role="button" tabindex="0">Home</div>
+      <div class="side-item" data-view="by_month" role="button" tabindex="0">By months</div>
+      <div class="side-item" data-view="graph" role="button" tabindex="0">Graph</div>
+      <div class="side-item" data-view="timeline" role="button" tabindex="0">Timeline</div>
+      <div class="side-item" data-view="stats" role="button" tabindex="0">Stats</div>
+      <div class="side-item" data-view="favorites" role="button" tabindex="0">★ Favorites <span id="favCount" style="float:right;opacity:.75"></span></div>
+      <div class="side-item" data-view="duplicates" role="button" tabindex="0">Duplicates</div>
+
+      <div style="margin-top:18px">
+        <div style="color:var(--muted);font-size:13px;margin-bottom:8px">Tag search</div>
+        <input id="tagInput" type="search" placeholder="Type to filter tags..." aria-label="Search tags" style="padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:#071018;color:#eaf6f3;font-size:13px" />
+        <div id="tagChips" class="tag-chips" style="margin-top:10px;display:none"></div>
+      </div>
+    </aside>
+
+    <main>
+      <div id="view-home" class="view-fade">
+        <div id="empty" style="color:var(--muted);padding:12px">Load your <strong>bugs.json</strong> using the button above to view reports.</div>
+        <div class="grid" id="bugGrid" aria-live="polite"></div>
+      </div>
+
+      <div id="view-by_month" class="view-fade" style="display:none"><div id="monthsWrap"></div></div>
+      
+      <div id="view-graph" class="view-fade" style="display:none; flex-direction:column; height:100%;">
+        <div class="graph-nav">
+          <button class="graph-btn active" data-mode="overwatch">Overwatch Bars</button>
+          <button class="graph-btn" data-mode="cumulative">Cumulative Growth</button>
+        </div>
+        <canvas id="monthChart" style="flex:1; width:100%; display:block; min-height:300px;"></canvas>
+      </div>
+
+      <div id="view-timeline" class="view-fade" style="display:none"><div id="timelineWrap"></div></div>
+      
+      <div id="view-stats" class="view-fade" style="display:none"><div id="statsWrap"></div></div>
+      
+      <div id="view-favorites" class="view-fade" style="display:none">
+        <div id="favEmpty" class="note">No favorites yet. Click the ☆ on a report to add it.</div>
+        <div class="grid" id="favGrid" style="margin-top:0"></div>
+      </div>
+      <div id="view-duplicates" class="view-fade" style="display:none">
+        <div style="display:flex;gap:10px;align-items:center;margin:4px 0 12px;flex-wrap:wrap">
+          <span class="note">Reports that look alike (similar name, description or steps).</span>
+          <label for="dupThreshold" class="note" style="margin-left:auto">Match at least</label>
+          <select id="dupThreshold" class="sort-select" aria-label="Minimum similarity">
+            <option value="0.5">50%</option><option value="0.6" selected>60%</option><option value="0.7">70%</option><option value="0.8">80%</option><option value="0.9">90%</option>
+          </select>
+        </div>
+        <div id="dupWrap"></div>
+      </div>
+    </main>
+  </div>
+
+  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="sheet" role="document" aria-label="Report details">
+      <header>
+        <div class="top-row">
+          <h2 id="modalTitle">Report</h2>
+          <button class="close copy-btn-header" id="modalCopyMd" type="button">📋 Copy Markdown</button>
+          <button class="close" id="modalFav" type="button">☆ Favorite</button>
+          <button class="close" id="modalPrint" type="button" style="margin-left:0">🖨 Print / PDF</button>
+          <button class="close" id="modalClose" aria-label="Close report view" style="margin-left:0">Close</button>
+        </div>
+      </header>
+
+      <div class="meta-block" id="metaBlock">
+        <div class="desc" id="modalDesc"></div>
+        <div class="meta-row" style="margin-top:8px"><div class="value" id="modalTime"></div></div>
+        <div id="modalProofs" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"></div>
+        <div style="margin-top:12px">
+          <strong style="color:#fff;font-size:13px">Proof links</strong>
+          <div id="modalProofLinks" class="proof-links"></div>
+        </div>
+      </div>
+
+      <div class="meta-block" style="margin-top:12px">
+        <h3 style="margin:0 0 8px;color:var(--title);font-size:14px">Steps to reproduce</h3>
+        <ol id="modalSteps" class="steps"></ol>
+        <h3 style="margin:12px 0 8px;color:var(--title);font-size:14px">Expected</h3>
+        <div id="modalActual" class="actual"></div>
+        <div style="margin-top:12px"><strong style="color:#fff;font-size:13px">Data</strong><div id="modalData" class="data-block"></div></div>
+        <div style="margin-top:12px"><strong style="color:#fff;font-size:13px">Tags</strong><div id="modalTagsList" class="data-block"></div></div>
+        <div id="modalTimeline" style="display:none;margin-top:12px">
+          <strong style="color:#fff;font-size:13px">Timeline</strong>
+          <div id="modalTimelineList" class="bt"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="proofPreview" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="sheet" style="width:520px;max-height:none">
+      <div class="top-row"><h2 style="font-size:18px">Proof</h2><button class="close" id="previewClose" type="button">Close</button></div>
+      <div id="previewBug" class="note"></div>
+      <div id="previewText" class="proof-text" style="margin-top:8px;white-space:pre-wrap;user-select:text"></div>
+      <div style="margin-top:10px"><button class="copy-btn" id="previewCopy" type="button">Copy</button></div>
+    </div>
+  </div>
+
+  <div id="help" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="sheet" style="width:420px;max-height:none">
+      <div class="top-row"><h2 style="font-size:20px">Keyboard shortcuts</h2><button class="close" id="helpClose" type="button">Close</button></div>
+      <div style="margin-top:12px">
+        <div class="help-row"><kbd>/</kbd> Search (goes to Home)</div>
+        <div class="help-row"><kbd>1</kbd>–<kbd>7</kbd> Switch tab</div>
+        <div class="help-row"><kbd>f</kbd> Favorite / unfavorite</div>
+        <div class="help-row"><kbd>p</kbd> Print / save as PDF</div>
+        <div class="help-row"><kbd>←</kbd><kbd>→</kbd> Previous / next month (Timeline)</div>
+        <div class="help-row"><kbd>Esc</kbd> Close report / this window</div>
+        <div class="help-row"><kbd>?</kbd> Show this help</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast">Copied!</div>
+
+  <script>
+(function () {
+  // IMPORTANT: don't destructure window.__TAURI__ once at script-load time.
+  // If this script runs before Tauri finishes injecting window.__TAURI__
+  // (a timing race that can happen depending on load order), the old code
+  // threw immediately and the whole IIFE aborted — which meant
+  // addEventListener('click', ...) below never ran at all, so clicking a
+  // file:// proof link just fell through to the browser's native anchor
+  // navigation ("link redirect") instead of opening the file. We now look
+  // up invoke/listen lazily, at the moment they're actually needed.
+  function getInvoke() {
+    return window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke;
+  }
+  function getListen() {
+    return window.__TAURI__ && window.__TAURI__.event && window.__TAURI__.event.listen;
+  }
+
+  window.bugsApi = {
+    get: () => getInvoke() ? getInvoke()('bugs_get') : Promise.reject('Tauri API not ready'),
+    choose: () => getInvoke() ? getInvoke()('bugs_choose') : Promise.reject('Tauri API not ready'),
+    reload: () => getInvoke() ? getInvoke()('bugs_reload') : Promise.reject('Tauri API not ready'),
+    onUpdate: (cb) => { const l = getListen(); if (l) l('bugs:update', (event) => cb(event.payload)); }
+  };
+
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href]');
+    if (!link) return;
+    const href = link.getAttribute('href');
+    // Only local file:// proof links go through the Tauri opener — https
+    // links already work fine via target="_blank" and shouldn't be routed
+    // through open_proof too (that was double-handling them before).
+    if (/^file:\/\//i.test(href)) {
+      // Always prevent the default navigation for file:// links, even if
+      // the Tauri API isn't ready — otherwise the webview just navigates to
+      // the file URL itself (exactly the "link redirect, nothing opens"
+      // symptom), with no error and no way to notice what happened.
+      e.preventDefault();
+      let target = href;
+      if (href.startsWith('file:///')) {
+        target = decodeURIComponent(href.replace('file:///', '').replace(/\//g, '\\'));
+      } else {
+        target = decodeURIComponent(href.replace('file://', ''));
+      }
+      const invoke = getInvoke();
+      if (!invoke) {
+        console.error('Tauri invoke API not available yet — cannot open', target);
+        alert('The app is not fully loaded yet. Please try again in a moment.\n\nFile: ' + target);
+        return;
+      }
+      invoke('open_proof', { path: target }).catch((err) => {
+        // Surface failures instead of silently doing nothing — this is the
+        // most common reason "it just doesn't open" with no visible error.
+        console.error('open_proof failed:', err);
+        alert('Could not open file:\n' + target + '\n\n' + err);
+      });
+    }
+  });
+})();
+</script>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const safe = v => v === null || v === undefined ? '' : String(v);
+
+    // ── HACKER EFFECTS ──
+    const CHARS = "!@#$%^&*()_+-=[]{}|;:,.<>?/ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    function decryptText(el) {
+        if (!el) return;
+        const originalText = el.getAttribute('data-text') || el.textContent;
+        if (!originalText.trim()) return;
+        el.setAttribute('data-text', originalText);
+        let iterations = 0;
+        if (el._decryptInterval) clearInterval(el._decryptInterval);
+        el._decryptInterval = setInterval(() => {
+            el.textContent = originalText.split("").map((char, index) => {
+                if (index < iterations || char === ' ') return originalText[index];
+                return CHARS[Math.floor(Math.random() * CHARS.length)];
+            }).join("");
+            if (iterations >= originalText.length) clearInterval(el._decryptInterval);
+            iterations += 1;
+        }, 30);
+    }
+
+    function typeEffect(el, text, speed=10) {
+        if (!el) return;
+        if (el._typeTimer) clearInterval(el._typeTimer);
+        el.textContent = '';
+        let i = 0;
+        el._typeTimer = setInterval(() => {
+            if (i < text.length) {
+                el.textContent += text.charAt(i);
+                i++;
+            } else {
+                clearInterval(el._typeTimer);
+            }
+        }, speed);
+    }
+
+    function scrambleNumbers() {
+        document.querySelectorAll('.tile .num').forEach(el => {
+            const target = parseInt(el.textContent, 10);
+            if (isNaN(target)) return;
+            let current = 0;
+            const step = target / 15;
+            if (el._scrambleInterval) clearInterval(el._scrambleInterval);
+            el._scrambleInterval = setInterval(() => {
+                current += step;
+                if (current >= target) { current = target; clearInterval(el._scrambleInterval); }
+                el.textContent = Math.floor(current) + (current < target && Math.random() > 0.5 ? Math.floor(Math.random()*9) : "");
+            }, 40);
+        });
+    }
+
+    // Circular Click Ripple
+    document.addEventListener('click', e => {
+        if (e.target.closest('input, textarea')) return;
+        const ripple = document.createElement('div');
+        ripple.className = 'click-ripple';
+        ripple.style.left = e.clientX + 'px';
+        ripple.style.top = e.clientY + 'px';
+        document.body.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 600);
+    });
+
+    // Matrix Rain
+    const canvas = document.getElementById('matrixCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+    let columns = Math.floor(width / 20);
+    let drops = Array(columns).fill(1);
+    
+    function drawMatrix() {
+        if (!document.body.classList.contains('is-active')) return;
+        ctx.fillStyle = 'rgba(3, 14, 22, 0.1)';
+        ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = '#0f0';
+        ctx.font = '15px monospace';
+        for (let i = 0; i < drops.length; i++) {
+            const text = CHARS[Math.floor(Math.random() * CHARS.length)];
+            ctx.fillText(text, i * 20, drops[i] * 20);
+            if (drops[i] * 20 > height && Math.random() > 0.975) drops[i] = 0;
+            drops[i]++;
+        }
+    }
+    window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        columns = Math.floor(width / 20);
+        drops = Array(columns).fill(1);
+    });
+
+    // ── STATE ──
+    let items = [];
+    let activeTagFilters = new Set();
+    let modalTagsSet = new Set();
+    let currentView = 'home';
+    let currentBug = null;
+    let dupCache = null;
+    function loadSet(k){ try{ return new Set(JSON.parse(localStorage.getItem(k) || '[]')); }catch(e){ return new Set(); } }
+    function saveSet(k, set){ try{ localStorage.setItem(k, JSON.stringify(Array.from(set))); }catch(e){} }
+    const favs = loadSet('bugFavs');
+    const visited = loadSet('bugVisited');
+
+    // ── TOAST & COPY HELPERS ──
+    let toastTimer;
+    function showToast(msg = 'Copied!') {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+    }
+    async function copyToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Copied to clipboard!');
+      } catch (e) {
+        showToast('Copy failed :(');
+      }
+    }
+
+    // Click-to-copy delegation
+    document.addEventListener('click', (e) => {
+      const copyEl = e.target.closest('[data-copy]');
+      if (copyEl && !e.target.closest('.copy-btn')) {
+        e.stopPropagation();
+        copyToClipboard(copyEl.getAttribute('data-copy'));
+      }
+    });
+
+    function generateMarkdown(b) {
+      let md = `### ${b.Name}\n`;
+      md += `**Time:** ${prettyTime(b.Time)}\n`;
+      if (b.Tags) md += `**Tags:** ${parseTags(b.Tags).join(', ')}\n`;
+      md += `\n**Description**\n${b.Description || 'N/A'}\n\n`;
+      md += `**Steps to Reproduce**\n`;
+      const steps = String(b.Steps || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (steps.length > 1) steps.forEach((s, i) => md += `${i + 1}. ${s}\n`);
+      else if (steps.length === 1) md += `${steps[0]}\n`;
+      else md += `N/A\n`;
+      md += `\n**Expected**\n${b.Actual || 'N/A'}\n\n`;
+      const proofs = parseProofLinks(b.Proof);
+      if (proofs.length) {
+        md += `**Proofs**\n`;
+        proofs.forEach(p => md += `- ${p}\n`);
+      }
+      return md;
+    }
+
+    function parseTags(raw){ if(!raw) return []; return String(raw).split(/\s+/).map(s => s.trim()).filter(Boolean).map(s => s.toLowerCase()); }
+    function parseProofLinks(raw){ if(!raw) return []; return String(raw).split(/\r?\n/).map(s => s.trim()).filter(Boolean); }
+    function parseTimeParts(t){
+      if(!t) return null;
+      const m = String(t).trim().split(/\r?\n/)[0].match(/^(\d{4})-(\d{2})-(\d{2})(?:[\sT,-]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp][Mm])?)?/);
+      if(!m) return null;
+      let h = m[4] === undefined ? 0 : Number(m[4]);
+      const ap = m[7] ? m[7].toLowerCase() : '';
+      if(ap === 'pm' && h < 12) h += 12;
+      if(ap === 'am' && h === 12) h = 0;
+      return {y:+m[1], mo:+m[2], d:+m[3], h, mi: m[5] === undefined ? 0 : +m[5], s: m[6] === undefined ? 0 : +m[6], hasTime: m[4] !== undefined, raw: m};
+    }
+    function clockStr(pp){
+      if(!pp || !pp.hasTime) return '';
+      const h12 = pp.h % 12 || 12;
+      return h12 + ':' + String(pp.mi).padStart(2, '0') + ' ' + (pp.h >= 12 ? 'PM' : 'AM');
+    }
+    const EV_RE = /\d{4}-\d{2}-\d{2}(?:[\sT,-]+\d{1,2}:\d{2}(?::\d{2})?\s*(?:[AaPp][Mm]\b)?)?/g;
+    function mkEvent(pp, label){
+      const ts = new Date(pp.y, pp.mo - 1, pp.d, pp.h, pp.mi, pp.s).getTime();
+      if(isNaN(ts)) return null;
+      return {key: pp.raw[1] + '-' + pp.raw[2] + '-' + pp.raw[3], ts, label: label || '', pp};
+    }
+    function cleanLabel(x){ return String(x || '').replace(/^[\s\-–—:;,|()\[\]]+|[\s\-–—:;,|()\[\]]+$/g, ''); }
+    function parseEvents(raw){
+      const out = [];
+      String(raw || '').split(/\r?\n/).forEach(line => {
+        const ms = Array.from(line.matchAll(EV_RE));
+        ms.forEach((m, i) => {
+          const pp = parseTimeParts(m[0]); if(!pp) return;
+          const end = m.index + m[0].length, nxt = i + 1 < ms.length ? ms[i + 1].index : line.length;
+          let label = cleanLabel(line.slice(end, nxt));
+          if(i === 0 && !label) label = cleanLabel(line.slice(0, m.index));
+          const e = mkEvent(pp, label); if(e) out.push(e);
+        });
+      });
+      return out;
+    }
+    function fmtGap(ms){
+      const m = Math.round(ms / 60000); if(m < 60) return m + ' min';
+      const h = Math.round(ms / 3600000); if(h < 24) return h + ' hour' + (h === 1 ? '' : 's');
+      const d = Math.round(ms / 86400000); return d + ' day' + (d === 1 ? '' : 's');
+    }
+    function evDateStr(e){
+      return new Date(e.key + 'T00:00:00Z').toLocaleDateString('en-US', {weekday:'short', day:'numeric', month:'short', year:'numeric', timeZone:'UTC'}) + (e.pp.hasTime ? ' · ' + clockStr(e.pp) : '');
+    }
+    
+    function renderBugTimeline(b){
+      const ev = b.Events || [], box = $('modalTimeline');
+      if(ev.length < 2){ box.style.display = 'none'; $('modalTimelineList').innerHTML = ''; return; }
+      box.style.display = '';
+      const first = ev[0], last = ev[ev.length - 1];
+      const total = last.ts - first.ts;
+      const days = Math.round((utcMs(last.key) - utcMs(first.key)) / 864e5) + 1;
+      const short = e => new Date(e.key + 'T00:00:00Z').toLocaleDateString('en-US', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
+      
+      let html = `<div class="bt-sum">${esc(short(first))} → <b style="color:#7ee7c7">⚑ ${esc(short(last))}</b> · ${days} day${days === 1 ? '' : 's'} in progress · ${ev.length} dates</div>`;
+      
+      // Draw the line and dots
+      html += '<div class="bt-bar"><div class="line"></div>' + ev.map((e, i) => {
+        const pos = total > 0 ? ((e.ts - first.ts) / total * 100) : 0;
+        if(i === ev.length - 1) return `<span class="flag" style="left:${pos}%" title="Latest date (final)">⚑</span>`;
+        return `<span class="dot ${i === 0 ? 'first' : 'mid'}" style="left:${pos}%" title="${esc(evDateStr(e))}"></span>`;
+      }).join('') + '</div>';
+      
+      html += `<div class="bt-bar-lbl"><span>${esc(short(first))}</span><span>${esc(short(last))}</span></div>`;
+      
+      // Draw the vertical list of dates
+      html += '<div class="bt">' + ev.map((e, i) => {
+        const role = i === 0 ? 'first' : i === ev.length - 1 ? 'final' : 'mid';
+        let gap = 'First date';
+        if(i){ const d = e.ts - ev[i - 1].ts; gap = d <= 0 ? 'Same time as previous' : fmtGap(d) + ' after previous'; }
+        return `<div class="bt-item ${role}"><div class="bt-date">${esc(evDateStr(e))}</div>${e.label ? `<div class="bt-label">${esc(e.label)}</div>` : ''}<div class="bt-gap">${esc(gap)}</div></div>`;
+      }).join('') + '</div>';
+      
+      $('modalTimelineList').className = ''; 
+      $('modalTimelineList').innerHTML = html;
+    }
+
+    const utcMs = k => Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10));
+    let activeCache = null;
+    function getActive(){
+      if(activeCache) return activeCache;
+      const m = new Map();
+      items.forEach(it => {
+        const sp = it.Span; if(!sp) return;
+        let t = utcMs(sp.s); const end = utcMs(sp.e); let n = 0;
+        while(t <= end && n++ < 4000){ const k = new Date(t).toISOString().slice(0, 10); let l = m.get(k); if(!l){ l = []; m.set(k, l); } l.push(it); t += 864e5; }
+      });
+      return (activeCache = m);
+    }
+    const FILE_EXT = /\.(mp4|mov|mkv|avi|webm|wmv|flv|m4v|png|jpe?g|gif|webp|bmp|svg|pdf|txt|log|zip|rar|7z|json|csv|docx?|xlsx?|pptx?|html?|mp3|wav|m4a|srt)$/i;
+    function proofHref(lnk){
+      if(/^https?:\/\//i.test(lnk) || /^file:\/\//i.test(lnk)) return lnk;
+      if(/^[a-zA-Z]:[\\\/]/.test(lnk) || /^\\\\/.test(lnk)) return 'file:///' + encodeURI(lnk.replace(/^\\\\/, '').replace(/\\/g, '/'));
+      if(/^\/[^\s]/.test(lnk) && /[\/].*\.[A-Za-z0-9]+$/.test(lnk)) return 'file://' + encodeURI(lnk);
+      if(FILE_EXT.test(lnk) && !/^[a-z][a-z0-9+.-]*:/i.test(lnk)) return encodeURI(lnk.replace(/\\/g, '/'));
+      return null;
+    }
+    function openPreview(x){
+      if(!x) return;
+      $('previewBug').textContent = x.it.Name;
+      $('previewText').textContent = x.l;
+      $('previewCopy').onclick = () => copyToClipboard(x.l);
+      $('proofPreview').classList.add('open'); $('proofPreview').setAttribute('aria-hidden', 'false');
+    }
+    function closePreview(){ $('proofPreview').classList.remove('open'); $('proofPreview').setAttribute('aria-hidden', 'true'); }
+
+    function prettyTime(t){
+      if(!t) return '';
+      const pp = parseTimeParts(t);
+      if(pp) return pp.raw[1] + '-' + pp.raw[2] + '-' + pp.raw[3] + (pp.hasTime ? ' ' + clockStr(pp) : '');
+      return String(t).split(/\r?\n/)[0];
+    }
+    function parseSortableTime(t){
+      if(!t) return 0;
+      const s = String(t).trim().split(/\r?\n/)[0];
+      const pp = parseTimeParts(s);
+      if(pp){ const dt = new Date(pp.y, pp.mo - 1, pp.d, pp.h, pp.mi, pp.s); if(!isNaN(dt.getTime())) return dt.getTime(); }
+      const m = s.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}(?::\d{2})?)/);
+      if(m){ const d = new Date(m[1] + 'T' + m[2]); if(!isNaN(d.getTime())) return d.getTime(); }
+      const d2 = new Date(s); if(!isNaN(d2.getTime())) return d2.getTime();
+      return s;
+    }
+
+    function proofIcon(lnk){ return /^https:\/\//i.test(lnk) ? '🔗' : '🖥'; }
+    function proofBtnsHtml(proofs){
+      if(!proofs.length) return `<span style="color:var(--muted)">No proof</span>`;
+      return proofs.map(lnk => {
+        const icon = proofIcon(lnk), href = proofHref(lnk);
+        const vis = visited.has(lnk) ? ' visited' : '';
+        const dl = `data-link="${esc(lnk)}"`;
+        if(href) return `<a class="proof-btn${vis}" ${dl} href="${esc(href)}" target="_blank" rel="noopener" title="${esc(lnk)}">${icon}</a>`;
+        return `<span class="proof-btn local${vis}" ${dl} title="${esc(lnk)}">${icon}</span>`;
+      }).join(' ');
+    }
+
+    function cardEl(b){
+      const card = document.createElement('div'); card.className = 'card';
+      const on = favs.has(b.id);
+      const timeStr = prettyTime(b.Time);
+      const copyData = timeStr ? `data-copy="${esc(timeStr)}" title="Click to copy date"` : '';
+      card.innerHTML = `
+        <div style="display:flex;gap:8px;align-items:flex-start">
+          <h3 style="flex:1">${esc(b.Name)}</h3>
+          <span class="star${on ? ' on' : ''}" data-id="${esc(b.id)}" title="Favorite">${on ? '★' : '☆'}</span>
+        </div>
+        <p>${esc(b.Description)}</p>
+        <div class="card-footer">
+          <div>
+            <div class="time" ${copyData}>
+              ${esc(timeStr)}${(b.Events || []).length > 1 ? `<span class="ndates">⟲ ${b.Events.length} dates</span>` : ''}
+            </div>
+          </div>
+          <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">${proofBtnsHtml(parseProofLinks(b.Proof))}</div>
+        </div>
+      `;
+      card.querySelector('.star').addEventListener('click', ev => { ev.stopPropagation(); toggleFav(b); });
+      card.addEventListener('click', (e) => {
+        if(e.target.closest('.proof-btn') || e.target.closest('[data-copy]')) return;
+        openModal(b);
+      });
+      return card;
+    }
+
+    function renderList(list){
+      const grid = $('bugGrid'); grid.innerHTML = '';
+      if(!list.length){
+        $('empty').innerHTML = items.length ? 'No reports match your search or tag filters.' : 'Load your <strong>bugs.json</strong> using the button above to view reports.';
+        $('empty').style.display = 'block'; return;
+      }
+      $('empty').style.display = 'none';
+      list.forEach(b => grid.appendChild(cardEl(b)));
+      document.querySelector('main').scrollTop = 0;
+    }
+
+    function toggleFav(b){
+      if(favs.has(b.id)) favs.delete(b.id); else favs.add(b.id);
+      saveSet('bugFavs', favs);
+      refreshStars();
+      if(currentView === 'favorites') buildFavorites();
+    }
+    function updateFavCount(){
+      const n = items.filter(it => favs.has(it.id)).length;
+      $('favCount').textContent = n ? String(n) : '';
+    }
+    function refreshStars(){
+      document.querySelectorAll('.star[data-id]').forEach(el => {
+        const on = favs.has(el.dataset.id);
+        el.textContent = on ? '★' : '☆'; el.classList.toggle('on', on);
+      });
+      const mf = $('modalFav');
+      if(mf){ const on = currentBug && favs.has(currentBug.id); mf.textContent = on ? '★ Favorited' : '☆ Favorite'; }
+      updateFavCount();
+    }
+    function buildFavorites(){
+      const wrap = $('favGrid'); wrap.innerHTML = '';
+      const list = items.filter(it => favs.has(it.id)).sort(byTimeDesc);
+      $('favEmpty').style.display = list.length ? 'none' : 'block';
+      list.forEach(b => wrap.appendChild(cardEl(b)));
+    }
+
+    document.addEventListener('click', e => {
+      const el = e.target.closest('.proof-btn[data-link], .proof-row[data-link]');
+      if(!el) return;
+      const lnk = el.getAttribute('data-link');
+      if(!visited.has(lnk)){ visited.add(lnk); saveSet('bugVisited', visited); }
+      document.querySelectorAll('[data-link]').forEach(x => { if(x.getAttribute('data-link') === lnk) x.classList.add('visited'); });
+      const on = $('statsOpenedNum'); if(on) on.textContent = String(visited.size);
+      const pn = $('pcOpenedN'); if(pn) pn.textContent = String(visited.size);
+    });
+
+    function buildTagSet(){
+      const set = new Set();
+      items.forEach(it => parseTags(it.Tags).forEach(t => set.add(t)));
+      return Array.from(set).sort();
+    }
+    function populateTagChips(visibleQuery = ''){
+      const chipsWrap = $('tagChips'); const allTags = buildTagSet();
+      if(!visibleQuery || visibleQuery.trim().length === 0){
+        if(activeTagFilters.size === 0){ chipsWrap.style.display = 'none'; chipsWrap.innerHTML = ''; return; }
+      }
+      const q = visibleQuery.toLowerCase();
+      const filtered = q ? allTags.filter(t => t.includes(q)) : Array.from(activeTagFilters);
+      chipsWrap.innerHTML = ''; chipsWrap.style.display = filtered.length ? '' : 'none';
+      filtered.forEach(tag => {
+        const chip = document.createElement('div'); chip.className = 'tag-chip'; chip.dataset.tag = tag; chip.tabIndex = 0;
+        chip.innerHTML = `<span class="label">${esc(tag)}</span><span class="emoji" aria-hidden="true">${activeTagFilters.has(tag) ? '✅' : ''}</span>`;
+        if(activeTagFilters.has(tag)) chip.classList.add('selected');
+        chip.addEventListener('click', () => {
+          if(activeTagFilters.has(tag)) activeTagFilters.delete(tag); else activeTagFilters.add(tag);
+          populateTagChips($('tagInput').value.trim());
+          applyFiltersAndRender();
+          refreshModalTagSelection();
+        });
+        chipsWrap.appendChild(chip);
+      });
+      updateModalMembershipVisuals();
+    }
+
+    function openModal(b){
+      currentBug = b; refreshStars();
+      
+      // Apply Typewriter effect
+      typeEffect($('modalTitle'), safe(b.Name), 30);
+      typeEffect($('modalDesc'), safe(b.Description), 10);
+      typeEffect($('modalActual'), safe(b.Actual), 10);
+      
+      $('modalDesc').setAttribute('data-copy', safe(b.Description));
+      $('modalDesc').setAttribute('title', 'Click to copy description');
+      const timeStr = b.Time ? prettyTime(b.Time) : '';
+      $('modalTime').textContent = timeStr + ((b.Events || []).length > 1 ? '  ·  ' + b.Events.length + ' dates' : '');
+      $('modalTime').setAttribute('data-copy', timeStr);
+      $('modalTime').setAttribute('title', 'Click to copy date');
+      
+      renderBugTimeline(b);
+      
+      $('modalProofs').innerHTML = proofBtnsHtml(parseProofLinks(b.Proof));
+      $('modalProofLinks').innerHTML = buildProofLinksHtml(parseProofLinks(b.Proof));
+      $('modalSteps').innerHTML = renderStepsHtml(b.Steps);
+      
+      $('modalActual').setAttribute('data-copy', safe(b.Actual));
+      $('modalActual').setAttribute('title', 'Click to copy expected result');
+      
+      $('modalData').innerHTML = b.Data ? `<pre style="white-space:pre-wrap;margin:0">${esc(b.Data)}</pre>` : '<div style="color:var(--muted)">(no data)</div>';
+      
+      const tags = parseTags(b.Tags);
+      modalTagsSet = new Set(tags);
+      const tagsList = $('modalTagsList'); tagsList.innerHTML = '';
+      if(tags.length){
+        tags.forEach(t => {
+          const el = document.createElement('div'); el.className = 'tag-chip'; el.dataset.tag = t; el.style.display = 'inline-flex'; el.style.margin = '4px';
+          el.innerHTML = `<span class="label">${esc(t)}</span><span class="emoji" aria-hidden="true">${activeTagFilters.has(t) ? '✅' : ''}</span>`;
+          if(activeTagFilters.has(t)) el.classList.add('selected');
+          el.addEventListener('click', () => {
+            if(activeTagFilters.has(t)) activeTagFilters.delete(t); else activeTagFilters.add(t);
+            populateTagChips($('tagInput').value.trim());
+            applyFiltersAndRender();
+            refreshModalTagSelection();
+          });
+          tagsList.appendChild(el);
+        });
+      } else {
+        tagsList.innerHTML = '<div style="color:var(--muted)">(no tags)</div>';
+      }
+      
+      $('modal').classList.add('open'); $('modal').setAttribute('aria-hidden','false'); document.documentElement.style.overflow = 'hidden'; document.body.classList.add('modal-open');
+      populateTagChips($('tagInput').value.trim());
+      refreshModalTagSelection();
+      $('modalClose').focus();
+    }
+
+    function closeModal(){
+      $('modal').classList.remove('open'); $('modal').setAttribute('aria-hidden','true'); document.documentElement.style.overflow = ''; document.body.classList.remove('modal-open'); currentBug = null; refreshStars();
+      modalTagsSet = new Set();
+      populateTagChips($('tagInput').value.trim());
+    }
+
+    function refreshModalTagSelection(){
+      const modalTags = Array.from(document.querySelectorAll('#modalTagsList .tag-chip'));
+      modalTags.forEach(el => {
+        const t = el.dataset.tag;
+        if(!t) return;
+        el.classList.toggle('selected', activeTagFilters.has(t));
+        const emoji = el.querySelector('.emoji');
+        if(emoji) emoji.textContent = activeTagFilters.has(t) ? '✅' : '';
+      });
+      const sideChips = Array.from(document.querySelectorAll('#tagChips .tag-chip'));
+      sideChips.forEach(chip => {
+        const t = chip.dataset.tag;
+        if(!t) return;
+        chip.classList.toggle('selected', activeTagFilters.has(t));
+        const emoji = chip.querySelector('.emoji');
+        if(emoji) emoji.textContent = activeTagFilters.has(t) ? '✅' : '';
+      });
+      updateModalMembershipVisuals();
+    }
+
+    function updateModalMembershipVisuals(){
+      const sideChips = Array.from(document.querySelectorAll('#tagChips .tag-chip'));
+      sideChips.forEach(chip => {
+        const t = chip.dataset.tag;
+        if(!t) return;
+        if(modalTagsSet.size && modalTagsSet.has(t)){
+          chip.style.boxShadow = 'inset 0 0 0 1px rgba(255,255,255,0.02)';
+        } else {
+          chip.style.boxShadow = '';
+        }
+      });
+    }
+
+    function buildProofLinksHtml(proofLines){
+      if(!proofLines || !proofLines.length) return '<div style="color:var(--muted)">No proof links</div>';
+      return proofLines.map((lnk, idx) => `
+        <div class="proof-line" data-idx="${idx}">
+          <div class="proof-text${visited.has(lnk) ? ' visited' : ''}" data-link="${esc(lnk)}" data-copy="${esc(lnk)}" title="Click to copy link" tabindex="0">${proofIcon(lnk)} ${esc(lnk)}</div>
+          <button class="copy-btn" data-copy="${esc(lnk)}">Copy</button>
+        </div>
+      `).join('');
+    }
+    function renderStepsHtml(raw){
+      if(!raw) return '<li style="color:var(--muted)">No steps provided</li>';
+      const text = String(raw).trim();
+      let parts = text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if(parts.length === 1){
+        const single = parts[0];
+        let byParen = single.split(/(?=\d+\))/).map(s=>s.trim()).filter(Boolean);
+        if(byParen.length > 1) parts = byParen;
+        else {
+          let byDot = single.split(/(?=\d+\.)/).map(s=>s.trim()).filter(Boolean);
+          if(byDot.length > 1) parts = byDot;
+          else if(single.includes(' - ')) parts = single.split(' - ').map(s=>s.trim()).filter(Boolean);
+          else if(single.includes(';')) parts = single.split(';').map(s=>s.trim()).filter(Boolean);
+          else if(single.includes('. ')) {
+            const sents = single.split(/(?<=\.)\s+/).map(s=>s.trim()).filter(Boolean);
+            if(sents.length > 1) parts = sents;
+          }
+        }
+      }
+      return parts.map(p => `<li data-copy="${esc(p)}" title="Click to copy step">${esc(p)}</li>`).join('');
+    }
+
+    $('modalClose').addEventListener('click', closeModal);
+    $('modal').addEventListener('click', (e) => { if(e.target === $('modal')) closeModal(); });
+    document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closeModal(); });
+
+    $('modalCopyMd').addEventListener('click', () => {
+      if (currentBug) copyToClipboard(generateMarkdown(currentBug));
+    });
+
+    document.addEventListener('click', async (e) => {
+      const copyBtn = e.target.closest('.copy-btn');
+      if(copyBtn){
+        copyToClipboard(copyBtn.getAttribute('data-copy') || '');
+        return;
+      }
+    });
+
+    function buildMonthsView(){
+      const wrap = $('monthsWrap'); wrap.innerHTML = ''; const map = {};
+      items.forEach(it => {
+        const d = String(it.Time || it.Data || '');
+        const m = (d.match(/^(\d{4}-\d{2})/) || [null, 'Unknown'])[1];
+        (map[m] = map[m] || []).push(it);
+      });
+      const keys = Object.keys(map).sort((a,b) => b.localeCompare(a));
+      if(!keys.length){ wrap.innerHTML = '<div style="color:var(--muted)">No items</div>'; return; }
+      keys.forEach(k => {
+        const folder = document.createElement('div'); folder.className = 'folder';
+        const header = document.createElement('div'); header.className = 'folder-header';
+        const monthLabel = k === 'Unknown' ? k : new Date(k + '-01T00:00:00Z').toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+        header.innerHTML = `<div class="title">${monthLabel}</div><div style="color:var(--muted)">${map[k].length} reports</div>`;
+        const list = document.createElement('div'); list.className = 'folder-list'; list.style.display = 'none';
+        map[k].forEach(it => {
+          const row = document.createElement('div'); row.className = 'folder-row';
+          row.innerHTML = `<div style="font-weight:700;color:var(--title)">${esc(it.Name)}</div><div style="color:var(--muted);font-size:13px;margin-top:6px">${esc(prettyTime(it.Time))}</div>`;
+          row.addEventListener('click', (ev) => { ev.stopPropagation(); openModal(it); });
+          list.appendChild(row);
+        });
+        header.addEventListener('click', () => { list.style.display = list.style.display === 'none' ? 'block' : 'none'; });
+        folder.appendChild(header); folder.appendChild(list); wrap.appendChild(folder);
+        if(k === openMonthKey){ list.style.display = 'block'; folder.dataset.open = '1'; }
+      });
+      const target = wrap.querySelector('[data-open="1"]');
+      openMonthKey = null;
+      if(target) target.scrollIntoView({block:'start'});
+    }
+
+    function monthKey(it){
+      const d = String(it.Time || it.Data || '');
+      const m = d.match(/^(\d{4}-\d{2})/);
+      return m ? m[1] : 'Unknown';
+    }
+    
+    function formatMonthLabel(ym) {
+      if (ym === 'Unknown') return ym;
+      const parts = ym.split('-');
+      if (parts.length !== 2) return ym;
+      const d = new Date(parts[0] + '-' + parts[1] + '-01T00:00:00Z');
+      return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+    }
+
+    let graphBars = [];
+    let openMonthKey = null;
+    let graphMode = 'overwatch';
+    let graphAnimFrame = null;
+    let graphProgress = 0;
+
+    document.querySelectorAll('.graph-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.graph-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        graphMode = e.target.dataset.mode;
+        graphProgress = 0;
+        drawGraph();
+      });
+    });
+
+    function drawGraph(){
+      const canvas = $('monthChart'); if(!canvas) return;
+      const W = canvas.clientWidth, H = canvas.clientHeight;
+      if(!W || !H) return;
+      
+      if (graphAnimFrame) cancelAnimationFrame(graphAnimFrame);
+
+      const ctx = canvas.getContext('2d');
+      const counts = {};
+      items.forEach(it => { const m = monthKey(it); counts[m] = (counts[m] || 0) + 1; });
+      
+      let keys = Object.keys(counts);
+      keys.sort((a,b) => a === 'Unknown' ? 1 : b === 'Unknown' ? -1 : a.localeCompare(b));
+
+      const values = keys.map(k => counts[k]);
+      const DPR = window.devicePixelRatio || 1;
+      canvas.width = W * DPR; canvas.height = H * DPR;
+      ctx.setTransform(DPR,0,0,DPR,0,0);
+      
+      function render() {
+        ctx.clearRect(0,0,W,H);
+        const left = 44, right = 16, top = 60, bottom = 64;
+        const chartW = W - left - right, chartH = H - top - bottom;
+        
+        let maxV = Math.max(...values);
+        if (maxV === 0) maxV = 10;
+        
+        if (graphMode === 'cumulative') {
+           let sum = 0;
+           const cValues = values.map(v => { sum += v; return sum; });
+           maxV = sum;
+           if (maxV === 0) maxV = 10;
+           renderCumulative(ctx, keys, cValues, left, top, chartW, chartH, W, H, maxV, graphProgress);
+        } else {
+           renderOverwatch(ctx, keys, values, left, top, chartW, chartH, W, H, maxV, graphProgress);
+        }
+        
+        if (graphProgress < 1) {
+           graphProgress += 0.05;
+           graphAnimFrame = requestAnimationFrame(render);
+        } else {
+           graphBars = [];
+           const slot = chartW / keys.length;
+           keys.forEach((k, idx) => {
+             graphBars.push({k, x: left + slot * idx, w: slot, y: top, h: chartH});
+           });
+        }
+      }
+      
+      render();
+    }
+
+    function renderOverwatch(ctx, keys, values, left, top, chartW, chartH, W, H, maxV, progress) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+      ctx.beginPath(); ctx.moveTo(left, top+chartH); ctx.lineTo(left+chartW, top+chartH); ctx.stroke();
+      
+      ctx.font = '12px monospace'; ctx.fillStyle = '#3871a3'; ctx.textAlign = 'right';
+      for(let i=0;i<=4;i++){
+        const v = maxV * i / 4;
+        const y = top + chartH - (v / maxV) * chartH;
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(left + chartW, y); ctx.stroke();
+        ctx.fillText(String(Math.round(v)), left - 8, y + 4);
+      }
+
+      const slot = chartW / keys.length;
+      const barW = Math.min(50, slot * 0.7);
+
+      keys.forEach((k, idx) => {
+        const v = values[idx];
+        const finalH = (v / maxV) * chartH * progress;
+        const x = left + slot * idx + (slot - barW) / 2;
+        const yBase = top + chartH;
+        const yTop = yBase - finalH;
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.beginPath(); ctx.roundRect(x, top, barW, chartH, [4,4,0,0]); ctx.fill(); ctx.stroke();
+
+        const grad = ctx.createLinearGradient(0, yTop, 0, yBase);
+        grad.addColorStop(0, '#ffd166');
+        grad.addColorStop(1, '#f4a261');
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.roundRect(x, yTop, barW, finalH, [4,4,0,0]); ctx.fill();
+
+        ctx.fillStyle = '#030e16';
+        for (let sy = yTop; sy < yBase; sy += 10) {
+          ctx.fillRect(x, sy, barW, 2);
+        }
+
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 13px monospace';
+        if (progress >= 1) ctx.fillText(String(v), x + barW/2, yTop - 10);
+        ctx.fillStyle = '#eaf6f3'; ctx.font = '12px monospace';
+        if (slot >= 24) {
+          ctx.save(); ctx.translate(x + barW/2, yBase + 14); ctx.rotate(-Math.PI / 4);
+          ctx.textAlign = 'right'; ctx.fillText(formatMonthLabel(k), 0, 0); ctx.restore();
+        }
+      });
+    }
+
+    function renderCumulative(ctx, keys, values, left, top, chartW, chartH, W, H, maxV, progress) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+      ctx.beginPath(); ctx.moveTo(left, top+chartH); ctx.lineTo(left+chartW, top+chartH); ctx.stroke();
+      
+      ctx.font = '12px monospace'; ctx.fillStyle = '#3871a3'; ctx.textAlign = 'right';
+      for(let i=0;i<=4;i++){
+        const v = maxV * i / 4;
+        const y = top + chartH - (v / maxV) * chartH;
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(left + chartW, y); ctx.stroke();
+        ctx.fillText(String(Math.round(v)), left - 8, y + 4);
+      }
+
+      if (keys.length === 0) return;
+
+      const slot = chartW / (keys.length - 1 || 1);
+      
+      const points = [];
+      values.forEach((v, i) => {
+         const x = left + slot * i;
+         const y = top + chartH - (v / maxV) * chartH * progress;
+         points.push({x, y, v, k: keys[i]});
+      });
+
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, top + chartH);
+      points.forEach(p => ctx.lineTo(p.x, p.y));
+      ctx.lineTo(points[points.length-1].x, top + chartH);
+      ctx.fillStyle = 'rgba(115, 83, 207, 0.4)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      points.forEach(p => ctx.lineTo(p.x, p.y));
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 3;
+      ctx.shadowColor = '#ffd166';
+      ctx.shadowBlur = 10;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = 1;
+
+      points.forEach((p, idx) => {
+         ctx.fillStyle = '#eaf6f3';
+         ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
+         
+         ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 13px monospace';
+         if (progress >= 1) ctx.fillText(String(p.v), p.x, p.y - 10);
+         
+         ctx.fillStyle = '#eaf6f3'; ctx.font = '12px monospace';
+         if (slot >= 24 || idx === 0 || idx === points.length - 1) {
+           ctx.save(); ctx.translate(p.x, top + chartH + 14); ctx.rotate(-Math.PI / 4);
+           ctx.textAlign = 'right'; ctx.fillText(formatMonthLabel(p.k), 0, 0); ctx.restore();
+         }
+      });
+    }
+
+    function barAt(e){
+      const r = $('monthChart').getBoundingClientRect();
+      const px = e.clientX - r.left, py = e.clientY - r.top;
+      return graphBars.find(b => px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h);
+    }
+    $('monthChart').addEventListener('click', e => {
+      if (graphMode !== 'overwatch') return;
+      const b = barAt(e); if(!b) return;
+      openMonthKey = b.k; showView('by_month');
+    });
+    $('monthChart').addEventListener('mousemove', e => { 
+      if (graphMode !== 'overwatch') return;
+      $('monthChart').style.cursor = barAt(e) ? 'crosshair' : 'default'; 
+    });
+    window.addEventListener('resize', () => { if($('view-graph').style.display !== 'none') drawGraph(); });
+
+    function tsOf(it){ const raw = it.Time || it.Data; if(!raw) return null; const x = parseSortableTime(raw); return typeof x === 'number' ? x : null; }
+    function byTimeDesc(a, b){ const ta = tsOf(a), tb = tsOf(b); if(ta === null && tb === null) return 0; if(ta === null) return 1; if(tb === null) return -1; return tb - ta; }
+    const fmtDay = k => new Date(k + 'T00:00:00Z').toLocaleDateString('en-US', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
+    const fmtMonth = k => new Date(k + '-01T00:00:00Z').toLocaleDateString('en-US', {month:'long', year:'numeric', timeZone:'UTC'});
+
+    const _today = new Date();
+    let calYear = _today.getFullYear(), calMonth = _today.getMonth(), calSelected = null;
+    const p2 = n => String(n).padStart(2, '0');
+    const dayStr = (y, m, d) => y + '-' + p2(m + 1) + '-' + p2(d);
+    function calMove(delta){
+      calMonth += delta;
+      while(calMonth < 0){ calMonth += 12; calYear--; }
+      while(calMonth > 11){ calMonth -= 12; calYear++; }
+      calSelected = null; buildTimeline();
+    }
+    function byTimeAsc(a, b){ const ta = tsOf(a), tb = tsOf(b); if(ta === null && tb === null) return 0; if(ta === null) return 1; if(tb === null) return -1; return ta - tb; }
+
+    const LANE_COLORS = ['#7ee7c7', '#ffd166', '#6aa8ff', '#ff8fab', '#b794f6', '#f4a261', '#9be564', '#4dd0e1'];
+    function bugColor(id){ let h = 0; String(id).split('').forEach(c => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return LANE_COLORS[h % LANE_COLORS.length]; }
+    const ROLE_MARK = {start: '▶', mid: '◆', final: '⚑'};
+    const ROLE_TXT = {single: 'Reported', start: 'Started', mid: 'Mid date', final: 'Final date ⚑', run: 'In progress'};
+
+    function dayEntries(k){
+      const act = getActive().get(k) || [];
+      return act.map(it => {
+        const sp = it.Span, evs = it.Events.filter(e => e.key === k);
+        const role = !sp.multi ? 'single' : k === sp.s ? 'start' : k === sp.e ? 'final' : evs.length ? 'mid' : 'run';
+        const dayNo = Math.round((utcMs(k) - utcMs(sp.s)) / 864e5) + 1, total = Math.round((utcMs(sp.e) - utcMs(sp.s)) / 864e5) + 1;
+        return {it, role, evs, dayNo, total};
+      }).sort((x, y) => (x.evs.length ? x.evs[0].ts : Infinity) - (y.evs.length ? y.evs[0].ts : Infinity) || x.it.Name.localeCompare(y.it.Name));
+    }
+
+    function buildTimeline(){
+      const wrap = $('timelineWrap'); wrap.innerHTML = '';
+      const active = getActive();
+      const undated = items.filter(it => !it.Span);
+      const first = new Date(calYear, calMonth, 1);
+      const startDow = first.getDay(), dim = new Date(calYear, calMonth + 1, 0).getDate();
+      const todayKey = dayStr(_today.getFullYear(), _today.getMonth(), _today.getDate());
+      const mStart = dayStr(calYear, calMonth, 1), mEnd = dayStr(calYear, calMonth, dim);
+      const monthIds = new Set(); let peak = 0, peakDay = null;
+      for(let d = 1; d <= dim; d++){
+        const l = active.get(dayStr(calYear, calMonth, d));
+        if(l){ l.forEach(x => monthIds.add(x.id)); if(l.length > peak){ peak = l.length; peakDay = d; } }
+      }
+      const ymIds = {}; const yrs = [_today.getFullYear(), calYear];
+      items.forEach(it => {
+        const sp = it.Span; if(!sp) return;
+        let y = +sp.s.slice(0, 4), m = +sp.s.slice(5, 7); const ey = +sp.e.slice(0, 4), em = +sp.e.slice(5, 7);
+        yrs.push(y, ey);
+        while(y < ey || (y === ey && m <= em)){ const ym = y + '-' + p2(m); (ymIds[ym] || (ymIds[ym] = new Set())).add(it.id); if(++m > 12){ m = 1; y++; } }
+      });
+      const minY = Math.min(...yrs), maxY = Math.max(...yrs);
+      const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      const monthOpts = monthNames.map((nm, i) => { const st = ymIds[calYear + '-' + p2(i + 1)]; return `<option value="${i}"${i === calMonth ? ' selected' : ''}>${nm}${st ? ' (' + st.size + ')' : ''}</option>`; }).join('');
+      let yearOpts = ''; for(let y = minY; y <= maxY; y++) yearOpts += `<option value="${y}"${y === calYear ? ' selected' : ''}>${y}</option>`;
+      const sumTxt = monthIds.size + ' report' + (monthIds.size === 1 ? '' : 's') + ' in progress this month' + (peak > 1 ? ' · most at once: ' + peak + ' (day ' + peakDay + ')' : '');
+      let html = `<div class="cal-bar"><select id="calMonthSel" class="sort-select" aria-label="Month" style="font-size:15px;font-weight:700">${monthOpts}</select><select id="calYearSel" class="sort-select" aria-label="Year" style="font-size:15px;font-weight:700">${yearOpts}</select><button class="btn" id="calToday" type="button">Today</button><button class="btn" id="calLatest" type="button" title="Jump to the newest date of any report">Latest date</button><div class="cal-sum">${sumTxt}</div></div>`;
+      const spans = items.filter(it => it.Span && it.Span.multi && it.Span.s <= mEnd && it.Span.e >= mStart)
+        .sort((x, y) => x.Span.s.localeCompare(y.Span.s) || y.Span.e.localeCompare(x.Span.e) || x.Name.localeCompare(y.Name));
+      const laneEnd = [], laneOf = new Map();
+      spans.forEach(it => { let j = laneEnd.findIndex(e => e < it.Span.s); if(j < 0){ j = laneEnd.length; laneEnd.push(it.Span.e); } else laneEnd[j] = it.Span.e; laneOf.set(it.id, j); });
+      const lanesN = Math.min(4, laneEnd.length);
+      const cellMap = new Map();
+      html += '<div class="cal-grid">' + ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(w => `<div class="cal-dow">${w}</div>`).join('');
+      for(let i = 0; i < startDow; i++) html += '<div class="cal-cell blank"></div>';
+      for(let d = 1; d <= dim; d++){
+        const k = dayStr(calYear, calMonth, d), ents = dayEntries(k); cellMap.set(k, ents);
+        const cls = 'cal-cell' + (ents.length ? ' has' : '') + (ents.length > 1 ? ' busy' : '') + (k === todayKey ? ' today' : '') + (k === calSelected ? ' sel' : '');
+        let lanes = '';
+        if(lanesN){
+          const slot = new Array(lanesN).fill(null);
+          ents.forEach(x => { const j = laneOf.get(x.it.id); if(j !== undefined && j < lanesN) slot[j] = x; });
+          lanes = '<div class="cal-lanes">' + slot.map(x => {
+            if(!x) return '<div class="cal-lane"></div>';
+            const c = x.role === 'start' ? 's' : x.role === 'final' ? 'f' : x.role === 'mid' ? 'mid' : '';
+            return `<div class="cal-lane"><i class="${c}" data-id="${esc(x.it.id)}" style="--bc:${bugColor(x.it.id)}"></i></div>`;
+          }).join('') + '</div>';
+        }
+        const named = ents.map((x, idx) => ({x, idx})).filter(o => o.x.evs.length).sort((p, q) => (q.x.role !== 'single') - (p.x.role !== 'single')).slice(0, 2);
+        const chips = named.map(({x, idx}) => {
+          const tip = x.it.Name + ' – ' + ROLE_TXT[x.role] + (x.evs[0].label ? ' (' + x.evs[0].label + ')' : '') + (x.it.Span.multi ? ' · day ' + x.dayNo + ' of ' + x.total : '');
+          return `<div class="cal-chip" data-k="${k}" data-i="${idx}" data-id="${esc(x.it.id)}" style="--bc:${bugColor(x.it.id)}" title="${esc(tip)}">${ROLE_MARK[x.role] ? `<span class="cal-mark">${ROLE_MARK[x.role]}</span>` : ''}${esc(x.it.Name)}</div>`;
+        }).join('');
+        const rest = ents.length - named.length;
+        html += `<div class="${cls}" data-day="${k}"><div class="cal-top"><span class="cal-num">${d}</span>${ents.length ? `<span class="cal-badge" title="${ents.length} in progress">${ents.length}</span>` : ''}</div>${lanes}${chips}${rest > 0 ? `<div class="cal-more">+${rest} more in progress</div>` : ''}</div>`;
+      }
+      html += '</div>';
+      html += '<div class="cal-legend"><span><b>▶</b> started</span><span><b>◆</b> mid date</span><span><b>⚑</b> latest date = final</span><span>bar = report in progress (mid days lighter)</span><span>number = reports in progress that day</span><span>brighter cell = 2+ at once</span></div>';
+      if(undated.length) html += `<div class="note" style="margin-top:10px">${undated.length} report${undated.length === 1 ? ' has' : 's have'} no readable date. <a href="#" id="calUndated" style="color:var(--accent)">Show</a></div>`;
+      let sel = null, heading = '';
+      if(calSelected === 'Unknown'){ sel = undated.map(it => ({it, role: 'single', evs: [], dayNo: 1, total: 1})); heading = 'Reports with no readable date'; }
+      else if(calSelected){ sel = cellMap.get(calSelected) || dayEntries(calSelected); heading = 'In progress on ' + new Date(calSelected + 'T00:00:00Z').toLocaleDateString('en-US', {weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:'UTC'}) + ' · ' + sel.length + ' report' + (sel.length === 1 ? '' : 's'); }
+      const shortDate = e => new Date(e.key + 'T00:00:00Z').toLocaleDateString('en-US', Object.assign({day:'numeric', month:'short', timeZone:'UTC'}, +e.key.slice(0, 4) !== calYear ? {year:'numeric'} : {})) + (e.pp.hasTime ? ', ' + clockStr(e.pp) : '');
+      const miniTl = x => '<div class="cal-mini">' + x.it.Events.map((e, j, arr) => `<span class="cal-step${j === arr.length - 1 ? ' fin' : (j > 0 ? ' mid' : '')}${e.key === calSelected ? ' cur' : ''}" data-k="${e.key}" title="Go to this date">${j === arr.length - 1 ? '⚑ ' : ''}${esc(shortDate(e))}</span>`).join('<span class="cal-arrow">→</span>') + '</div>';
+      if(sel){
+        html += `<div class="cal-panel"><h3>${esc(heading)}</h3>` + (sel.length ? sel.map((x, i) => `<div class="cal-row" data-i="${i}" style="--bc:${bugColor(x.it.id)}"><span class="t">${esc(x.evs.length ? clockStr(x.evs[0].pp) : '')}</span><div style="flex:1;min-width:0"><div><span class="n">${esc(x.it.Name)}</span><span class="role">${esc(x.role === 'run' ? 'In progress · day ' + x.dayNo + ' of ' + x.total : (ROLE_TXT[x.role] + (x.it.Span && x.it.Span.multi ? ' · day ' + x.dayNo + ' of ' + x.total : '')))}</span>${x.evs[0] && x.evs[0].label ? `<span class="note" style="margin-left:8px">${esc(x.evs[0].label)}</span>` : ''}</div>${x.it.Events.length > 1 ? miniTl(x) : ''}</div>${favs.has(x.it.id) ? '<span style="color:#ffd166">★</span>' : ''}</div>`).join('') : '<div class="note">Nothing in progress on this day.</div>') + '</div>';
+      } else {
+        html += '<div class="note" style="margin-top:12px">Click a day to see everything in progress on it. Hover a name or bar to light up that report\'s whole timeline.</div>';
+      }
+      wrap.innerHTML = html;
+      $('calMonthSel').addEventListener('change', e => { calMonth = +e.target.value; calSelected = null; buildTimeline(); });
+      $('calYearSel').addEventListener('change', e => { calYear = +e.target.value; calSelected = null; buildTimeline(); });
+      $('calToday').addEventListener('click', () => { calYear = _today.getFullYear(); calMonth = _today.getMonth(); calSelected = todayKey; buildTimeline(); });
+      $('calLatest').addEventListener('click', () => {
+        let k = null; items.forEach(it => { if(it.Span && (!k || it.Span.e > k)) k = it.Span.e; });
+        if(!k) return;
+        calYear = +k.slice(0, 4); calMonth = +k.slice(5, 7) - 1; calSelected = k; buildTimeline();
+      });
+      wrap.querySelectorAll('.cal-cell[data-day]').forEach(c => c.addEventListener('click', () => { calSelected = c.dataset.day; buildTimeline(); }));
+      const light = (id, on) => wrap.querySelectorAll('.cal-chip,.cal-lane i').forEach(o => { if(o.dataset.id === id) o.classList.toggle('link', on); });
+      wrap.querySelectorAll('.cal-chip').forEach(c => {
+        c.addEventListener('click', ev => { ev.stopPropagation(); openModal(cellMap.get(c.dataset.k)[+c.dataset.i].it); });
+        c.addEventListener('mouseenter', () => light(c.dataset.id, true));
+        c.addEventListener('mouseleave', () => light(c.dataset.id, false));
+      });
+      wrap.querySelectorAll('.cal-lane i').forEach(i => {
+        i.addEventListener('mouseenter', () => light(i.dataset.id, true));
+        i.addEventListener('mouseleave', () => light(i.dataset.id, false));
+      });
+      wrap.querySelectorAll('.cal-row').forEach(r => r.addEventListener('click', () => openModal(sel[+r.dataset.i].it)));
+      wrap.querySelectorAll('.cal-step').forEach(st => st.addEventListener('click', ev => {
+        ev.stopPropagation();
+        const k = st.dataset.k; calYear = +k.slice(0, 4); calMonth = +k.slice(5, 7) - 1; calSelected = k; buildTimeline();
+      }));
+      const un = $('calUndated'); if(un) un.addEventListener('click', ev => { ev.preventDefault(); calSelected = 'Unknown'; buildTimeline(); });
+    }
+
+    let proofOpen = false, proofFilter = 'all';
+    function buildStats(){
+      const wrap = $('statsWrap'); const total = items.length;
+      if(!total){ wrap.innerHTML = '<div class="note">No items</div>'; return; }
+      const now = Date.now(), nd = new Date();
+      const ym = nd.getFullYear() + '-' + String(nd.getMonth() + 1).padStart(2, '0');
+      let week = 0, thisMonth = 0, withProof = 0;
+      const months = {}, tags = {};
+      items.forEach(it => {
+        const t = tsOf(it); if(t !== null && t <= now + 864e5 && now - t <= 7 * 864e5) week++;
+        const m = monthKey(it); months[m] = (months[m] || 0) + 1; if(m === ym) thisMonth++;
+        if(parseProofLinks(it.Proof).length) withProof++;
+        parseTags(it.Tags).forEach(g => { tags[g] = (tags[g] || 0) + 1; });
+      });
+      const top = o => Object.entries(o).filter(([k]) => k !== 'Unknown').sort((a, b) => b[1] - a[1])[0];
+      const bm = top(months);
+      let bd = null; getActive().forEach((l, k) => { if(!bd || l.length > bd[1]) bd = [k, l.length]; });
+      const todayK = dayStr(nd.getFullYear(), nd.getMonth(), nd.getDate());
+      const workingToday = (getActive().get(todayK) || []).length;
+      const monthCount = Object.keys(months).filter(k => k !== 'Unknown').length || 1;
+      const avg = ((total - (months['Unknown'] || 0)) / monthCount).toFixed(1);
+      const favN = items.filter(it => favs.has(it.id)).length;
+      const tagList = Object.entries(tags).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+      const allProofs = [];
+      items.slice().sort(byTimeDesc).forEach(it => parseProofLinks(it.Proof).forEach(l => allProofs.push({it, l})));
+      const isLink = x => proofIcon(x.l) === '🔗';
+      const linkN = allProofs.filter(isLink).length, localN = allProofs.length - linkN;
+      const owner = new Map(); allProofs.forEach(x => { if(!owner.has(x.l)) owner.set(x.l, x); });
+      const openedList = () => Array.from(visited).reverse().map(l => owner.get(l)).filter(Boolean);
+      const proofTile = `<div class="tile click${proofOpen ? ' on' : ''}" id="proofTile" role="button" tabindex="0" title="Click to see your proofs"><div class="icon">📑</div><div class="num">${allProofs.length}</div><div class="lbl">Proofs · click to view</div><div class="sub">🔗 ${linkN} link · 🖥 ${localN} local</div></div>`;
+      const tile = (icon, num, lbl, sub) => `<div class="tile"><div class="icon">${icon}</div><div class="num">${esc(String(num))}</div><div class="lbl">${esc(lbl)}</div>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</div>`;
+      
+      let html = '<div class="tiles">'
+        + tile('🐛', total, 'Total reports')
+        + tile('📈', week, 'Last 7 days')
+        + tile('📅', thisMonth, 'This month')
+        + tile('📊', avg, 'Average per month')
+        + tile('🔥', bm ? bm[1] : 0, 'Busiest month', bm ? fmtMonth(bm[0]) : '')
+        + tile('⚡', workingToday, 'In progress today', 'reports between first and latest date')
+        + tile('📉', bd ? bd[1] : 0, 'Most in progress at once', bd ? fmtDay(bd[0]) : '')
+        + proofTile
+        + tile('⭐', favN, 'Favorites', tagList.length + ' different tags')
+        + `<div class="tile click" id="openedTile" role="button" tabindex="0" title="Click to see the proofs you opened"><div class="icon">✅</div><div class="num" id="statsOpenedNum">${visited.size}</div><div class="lbl">Proofs you opened</div><button class="btn" id="statsClear" type="button" style="margin-top:8px">Clear marks</button></div>`
+        + '</div>';
+        
+      html += '<h3 class="stats-h">Most-used tags <span class="note">(click a tag to filter Home)</span></h3>';
+      const topTags = tagList.slice(0, 10), maxN = topTags.length ? topTags[0][1] : 1;
+      html += topTags.length ? topTags.map(([g, n]) => `<div class="bar-row" data-tag="${esc(g)}"><div class="lbl" title="${esc(g)}">${esc(g)}</div><div style="flex:1"><div class="bar" style="width:${Math.max(3, n / maxN * 100)}%"></div></div><div class="cnt">${n}</div></div>`).join('') : '<div class="note">No tags yet</div>';
+      
+      // Achievements logic
+      let achHtml = '<h3 class="stats-h">Achievements</h3><div class="achievements-wrap">';
+      const achList = [
+        { id: 'hunter', icon: '🏹', name: 'Bug Hunter', desc: 'Log 50+ bugs', req: total >= 50 },
+        { id: 'archivist', icon: '📚', name: 'Archivist', desc: 'Log 100+ bugs', req: total >= 100 },
+        { id: 'perfectionist', icon: '✨', name: 'Perfectionist', desc: 'Log 0 duplicates', req: false },
+        { id: 'enc', icon: '🧠', name: 'Encyclopedic', desc: 'Use 100+ tags', req: tagList.length >= 100 },
+        { id: 'evidence', icon: '📸', name: 'Evidence Collector', desc: 'Save 50+ proofs', req: allProofs.length >= 50 },
+        { id: 'night', icon: '🌙', name: 'Night Owl', desc: 'Log a bug after 2:00 AM', req: items.some(it => { const t = parseTimeParts(it.Time); return t && t.h >= 2 && t.h < 5; }) }
+      ];
+      achList.forEach(a => {
+        const cls = a.req ? 'unlocked' : 'locked';
+        achHtml += `<div class="achievement ${cls}" title="${esc(a.desc)}"><span class="icon">${a.icon}</span> ${a.name}</div>`;
+      });
+      achHtml += '</div>';
+
+      html = html.replace('<h3 class="stats-h">Most-used tags', `<div id="proofPanel" class="proof-panel" style="display:${proofOpen ? 'block' : 'none'}"><div class="proof-counts"><button class="pc" data-f="all" type="button">All proofs<b>${allProofs.length}</b></button><button class="pc" data-f="link" type="button">🔗 Link proofs<b>${linkN}</b></button><button class="pc" data-f="local" type="button">🖥 Local proofs<b>${localN}</b></button><button class="pc" data-f="opened" type="button">Opened<b id="pcOpenedN">${visited.size}</b></button></div><div id="proofRows" class="proof-list"></div></div><h3 class="stats-h">Most-used tags`);
+      
+      // Append achievements to the end of the HTML
+      html += achHtml;
+      
+      wrap.innerHTML = html;
+      
+      // Trigger number scramble animation
+      scrambleNumbers();
+
+      let rowsData = [];
+      const proofRow = x => {
+        const href = proofHref(x.l), vis = visited.has(x.l) ? ' visited' : '';
+        const inner = `<span class="pi">${proofIcon(x.l)}</span><span class="pl">${esc(x.l.replace(/^https?:\/\/(www\.)?/i, ''))}</span><span class="pn">${esc(x.it.Name)}</span>`;
+        if(href) return `<a class="proof-row${vis}" data-link="${esc(x.l)}" href="${esc(href)}" target="_blank" rel="noopener" title="${esc(x.l)}">${inner}</a>`;
+        rowsData.push(x);
+        return `<div class="proof-row note${vis}" data-link="${esc(x.l)}" data-pi="${rowsData.length - 1}" title="Note only – click to preview">${inner}</div>`;
+      };
+      const renderProofRows = () => {
+        rowsData = [];
+        const list = proofFilter === 'link' ? allProofs.filter(isLink) : proofFilter === 'local' ? allProofs.filter(x => !isLink(x)) : proofFilter === 'opened' ? openedList() : allProofs;
+        $('proofRows').innerHTML = list.length ? list.map(proofRow).join('') : '<div class="note">Nothing here.</div>';
+        $('proofRows').querySelectorAll('.proof-row.note').forEach(r => r.addEventListener('click', () => openPreview(rowsData[+r.dataset.pi])));
+        wrap.querySelectorAll('.pc').forEach(b2 => b2.classList.toggle('on', b2.dataset.f === proofFilter));
+      };
+      renderProofRows();
+      wrap.querySelectorAll('.pc').forEach(b2 => b2.addEventListener('click', () => { proofFilter = b2.dataset.f; renderProofRows(); }));
+      const togglePanel = open => { proofOpen = open; $('proofPanel').style.display = open ? 'block' : 'none'; $('proofTile').classList.toggle('on', open); if(open) $('proofPanel').scrollIntoView({block: 'nearest'}); };
+      $('proofTile').addEventListener('click', () => { if(proofOpen && proofFilter !== 'all'){ proofFilter = 'all'; renderProofRows(); } else togglePanel(!proofOpen); });
+      $('proofTile').addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('proofTile').click(); } });
+      $('openedTile').addEventListener('click', e => { if(e.target.closest('#statsClear')) return; proofFilter = 'opened'; renderProofRows(); togglePanel(true); });
+      wrap.querySelectorAll('.bar-row').forEach(r => r.addEventListener('click', () => {
+        activeTagFilters = new Set([r.dataset.tag]);
+        $('tagInput').value = '';
+        showView('home'); populateTagChips(''); applyFiltersAndRender();
+      }));
+      $('statsClear').addEventListener('click', () => {
+        visited.clear(); saveSet('bugVisited', visited);
+        document.querySelectorAll('[data-link].visited').forEach(x => x.classList.remove('visited'));
+        buildStats();
+      });
+    }
+
+    function toks(str){ return new Set(String(str || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(w => w.length > 2)); }
+    function jac(a, b){ if(!a.size || !b.size) return 0; let i = 0; a.forEach(x => { if(b.has(x)) i++; }); return i / (a.size + b.size - i); }
+    function computeDups(){
+      const info = items.map(it => ({it, name: toks(it.Name), all: toks([it.Name, it.Description, it.Steps, it.Actual].join(' ')), norm: String(it.Name).toLowerCase().replace(/\s+/g, ' ').trim()}));
+      const pairs = [];
+      for(let i = 0; i < info.length; i++) for(let j = i + 1; j < info.length; j++){
+        const a = info[i], b = info[j];
+        const sc = (a.norm && a.norm === b.norm) ? 1 : Math.max(jac(a.name, b.name), jac(a.all, b.all));
+        if(sc >= 0.5) pairs.push({a: a.it, b: b.it, s: sc});
+      }
+      return pairs.sort((x, y) => y.s - x.s);
+    }
+    
+    function buildDuplicates(){
+      const wrap = $('dupWrap'); wrap.innerHTML = '';
+      if(!items.length){ wrap.innerHTML = '<div class="note">No items</div>'; return; }
+      if(!dupCache) dupCache = computeDups();
+      const min = parseFloat($('dupThreshold').value) || 0.6;
+      const list = dupCache.filter(p => p.s >= min);
+      if(!list.length){ wrap.innerHTML = '<div class="note">No similar reports found at this level.</div>'; return; }
+      list.slice(0, 200).forEach(p => {
+        const row = document.createElement('div'); row.className = 'dup';
+        const side = it => `<div class="side"><b>${esc(it.Name)}</b><div class="note">${esc(prettyTime(it.Time))}</div></div>`;
+        row.innerHTML = `${side(p.a)}<div class="vs">⚔️ ${Math.round(p.s * 100)}%</div>${side(p.b)}`;
+        
+        const sides = row.querySelectorAll('.side');
+        sides[0].addEventListener('click', () => openModal(p.a));
+        sides[1].addEventListener('click', () => openModal(p.b));
+        wrap.appendChild(row);
+      });
+      if(list.length > 200) wrap.insertAdjacentHTML('beforeend', `<div class="note">Showing the 200 closest of ${list.length} pairs. Raise the match level to narrow it.</div>`);
+    }
+    $('dupThreshold').addEventListener('change', buildDuplicates);
+
+    const dirtyViews = new Set(['by_month','graph','timeline','stats','favorites','duplicates']);
+    function markAllViewsDirty(){ ['by_month','graph','timeline','stats','favorites','duplicates'].forEach(v => dirtyViews.add(v)); }
+    function buildView(v){
+      if(v === 'by_month') buildMonthsView();
+      else if(v === 'graph') drawGraph();
+      else if(v === 'timeline') buildTimeline();
+      else if(v === 'stats') buildStats();
+      else if(v === 'favorites') buildFavorites();
+      else if(v === 'duplicates') buildDuplicates();
+      dirtyViews.delete(v);
+    }
+    function refreshActiveView(force){
+      const v = currentView;
+      if(v === 'home') return;
+      if(force || dirtyViews.has(v)) buildView(v);
+    }
+
+    $('search').addEventListener('input', () => applyFiltersAndRender());
+    $('tagInput').addEventListener('input', (e) => { const q = e.target.value.trim(); populateTagChips(q); if(q) applyFiltersAndRender(); });
+    $('sortBy').addEventListener('change', () => applyFiltersAndRender());
+
+    function applyFiltersAndRender(){
+      const q = $('search').value.trim().toLowerCase();
+      let list = items.slice();
+      if(activeTagFilters.size){
+        list = list.filter(it => {
+          const tags = parseTags(it.Tags);
+          for(const t of activeTagFilters){ if(!tags.includes(t)) return false; }
+          return true;
+        });
+      }
+      if(q){
+        list = list.filter(i => (safe(i.Name)+' '+safe(i.Description)+' '+safe(i.Steps)+' '+safe(i.Actual)).toLowerCase().includes(q));
+      }
+      const sortKey = ($('sortBy') && $('sortBy').value) || 'time-desc';
+      list.sort((a, b) => {
+        if(sortKey === 'name-asc') return safe(a.Name).localeCompare(safe(b.Name), undefined, {sensitivity:'base'});
+        if(sortKey === 'name-desc') return safe(b.Name).localeCompare(safe(a.Name), undefined, {sensitivity:'base'});
+        const ta = parseSortableTime(a.Time || a.Data);
+        const tb = parseSortableTime(b.Time || b.Data);
+        if(typeof ta === 'number' && typeof tb === 'number'){
+          return sortKey === 'time-asc' ? ta - tb : tb - ta;
+        }
+        const sa = String(ta), sb = String(tb);
+        return sortKey === 'time-asc' ? sa.localeCompare(sb) : sb.localeCompare(sa);
+      });
+      if(currentView === 'home') renderList(list);
+      updateFavCount();
+    }
+
+    const VIEWS = ['home','by_month','graph','timeline','stats','favorites','duplicates'];
+    function showView(view){
+      currentView = view;
+      document.querySelector('main').scrollTop = 0;
+      VIEWS.forEach(v => { 
+        const el = $('view-' + v);
+        if (v === 'graph' && v === view) {
+          el.style.display = 'flex';
+        } else {
+          el.style.display = v === view ? '' : 'none'; 
+        }
+        if(v === view) {
+          el.querySelectorAll('h1, h2, h3, .stats-h').forEach(h => decryptText(h));
+        }
+      });
+      document.querySelectorAll('.side-item').forEach(si => si.classList.toggle('active', si.dataset.view === view));
+      refreshActiveView(true);
+    }
+    document.querySelectorAll('.side-item').forEach(si => {
+      si.addEventListener('click', () => showView(si.dataset.view));
+      si.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); showView(si.dataset.view); } });
+    });
+
+    $('modalFav').addEventListener('click', () => { if(currentBug) toggleFav(currentBug); });
+    $('modalPrint').addEventListener('click', () => window.print());
+
+    const openHelp = () => { $('help').classList.add('open'); $('help').setAttribute('aria-hidden', 'false'); };
+    const closeHelp = () => { $('help').classList.remove('open'); $('help').setAttribute('aria-hidden', 'true'); };
+    $('helpBtn').addEventListener('click', openHelp);
+    $('helpClose').addEventListener('click', closeHelp);
+    $('previewClose').addEventListener('click', closePreview);
+    $('proofPreview').addEventListener('click', e => { if(e.target === $('proofPreview')) closePreview(); });
+    $('help').addEventListener('click', e => { if(e.target === $('help')) closeHelp(); });
+    document.addEventListener('keydown', e => {
+      const tag = (e.target.tagName || '').toLowerCase();
+      const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
+      if(e.key === 'Escape'){ closeHelp(); closePreview(); if(typing) e.target.blur(); return; }
+      if(typing || e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key;
+      if(k === '?'){ e.preventDefault(); openHelp(); }
+      else if(k === '/'){ e.preventDefault(); closeModal(); showView('home'); $('search').focus(); }
+      else if(/^[1-7]$/.test(k)){ closeModal(); showView(VIEWS[Number(k) - 1]); }
+      else if((k === 'f' || k === 'F') && currentBug){ toggleFav(currentBug); }
+      else if((k === 'p' || k === 'P') && currentBug){ e.preventDefault(); window.print(); }
+      else if(currentView === 'timeline' && !currentBug && (k === 'ArrowLeft' || k === 'ArrowRight')){ e.preventDefault(); calMove(k === 'ArrowLeft' ? -1 : 1); }
+    });
+
+    $('loadFile').addEventListener('click', () => $('fileInput').click());
+    $('fileInput').addEventListener('change', e => {
+      const f = e.target.files[0]; if(!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try{
+          const data = JSON.parse(ev.target.result);
+          if(!Array.isArray(data)) throw new Error('JSON is not an array');
+          items = normalizeRows(data);
+          $('status').textContent = `Loaded ${items.length} items`;
+          populateTagChips($('tagInput').value.trim());
+          applyFiltersAndRender();
+        }catch(err){ $('status').textContent = 'Invalid JSON file'; console.error(err); }
+      };
+      reader.readAsText(f); e.target.value = '';
+    });
+    $('reload').addEventListener('click', async () => {
+      if(window.bugsApi){ window.bugsApi.reload(); return; }
+      $('status').textContent = 'Loading bugs.json…';
+      try{
+        const res = await fetch('bugs.json', {cache:'no-store'});
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if(!Array.isArray(data)) throw new Error('JSON is not an array');
+        items = normalizeRows(data);
+        $('status').textContent = `Loaded ${items.length} items`;
+        populateTagChips($('tagInput').value.trim());
+        applyFiltersAndRender();
+      }catch(err){ $('status').textContent = 'Failed to load bugs.json — use Load JSON'; console.error(err); }
+    });
+
+    function normalizeRows(data){
+      dupCache = null; activeCache = null;
+      markAllViewsDirty();
+      return data.map(row => {
+        const rawTime = row.Time || row['Time'] || '';
+        const firstLineTime = String(rawTime).split(/\r?\n/)[0] || '';
+        return {
+          Name: row.Name || row['Name'] || '',
+          Description: row.Description || row['Description'] || '',
+          Steps: row.Steps || row['Steps'] || row['Steps to reproduce'] || '',
+          Actual: row.Actual || row['Actual'] || '',
+          Proof: row.Proof || row['Proof'] || '',
+          Data: row.Data || row['Data'] || row['Date'] || '',
+          Tags: row.Tags || row['Tags'] || '',
+          Time: firstLineTime,
+          TimeRaw: String(rawTime)
+        };
+      }).map(o => {
+        o.id = o.Name + '|' + o.Time;
+        let ev = parseEvents(o.TimeRaw);
+        if(!ev.length){ const pp = parseTimeParts(o.Data); const e = pp && mkEvent(pp, ''); if(e) ev = [e]; }
+        o.Events = ev.sort((a, b) => a.ts - b.ts);
+        o.Span = o.Events.length ? {s: o.Events[0].key, e: o.Events[o.Events.length - 1].key, multi: o.Events[0].key !== o.Events[o.Events.length - 1].key} : null;
+        return o;
+      });
+    }
+
+    let liveGood = null;
+    let lastDataSig = null;
+    function fmtClock(ts){ return new Date(ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'}); }
+    function applyLiveData(data){
+      const sig = JSON.stringify(data).length + ':' + (data.length || 0);
+      if(sig === lastDataSig) return;
+      lastDataSig = sig;
+      const main = document.querySelector('main');
+      const sheet = document.querySelector('#modal .sheet');
+      const keepMain = main.scrollTop;
+      const keepSheet = sheet ? sheet.scrollTop : 0;
+      const openId = currentBug ? currentBug.id : null;
+      items = normalizeRows(data);
+      populateTagChips($('tagInput').value.trim());
+      applyFiltersAndRender();
+      main.scrollTop = keepMain;
+      if(openId){
+        const nb = items.find(i => i.id === openId);
+        if(nb){ openModal(nb); if(sheet) sheet.scrollTop = keepSheet; } else closeModal();
+      }
+    }
+    function handleLive(p){
+      if(!p) return;
+      const st = $('status'); st.title = p.path || '';
+      if(p.data){ applyLiveData(p.data); liveGood = {n: p.data.length, at: p.updatedAt || Date.now()}; }
+      if(p.error){
+        st.style.color = '#ffd166';
+        st.textContent = '⚠ ' + p.error + (liveGood ? ' — showing last good copy' : '');
+        if(!liveGood){
+          $('empty').innerHTML = 'Could not load <code>' + esc(p.path) + '</code> (' + esc(p.error) + '). Use <strong>Choose file…</strong> to pick bugs.json.';
+          $('empty').style.display = 'block';
+        }
+      } else if(liveGood){
+        st.style.color = 'var(--muted)';
+        st.textContent = 'Live · ' + liveGood.n + ' items · updated ' + fmtClock(liveGood.at);
+      }
+    }
+    if(window.bugsApi){
+      $('chooseFile').style.display = '';
+      $('chooseFile').addEventListener('click', () => window.bugsApi.choose());
+      window.bugsApi.onUpdate(handleLive);
+      // If the Tauri API genuinely isn't ready yet on the very first call,
+      // retry once shortly after rather than leaving the app stuck on
+      // "No file loaded" with nothing in the console.
+      window.bugsApi.get().then(handleLive).catch(() => {
+        setTimeout(() => window.bugsApi.get().then(handleLive).catch(err => console.error('bugs_get failed:', err)), 300);
+      });
+    }
+
+    $('status').textContent = 'No file loaded';
+    showView('home');
+    decryptText($('mainTitle'));
+
+    (function(){
+      const IDLE_AFTER_MS = 400;
+      let idleTimer = null;
+      let frameId = null;
+
+      function wake(){
+        const wasActive = document.body.classList.contains('is-active');
+        if(wasActive) {
+          clearTimeout(idleTimer);
+        } else {
+          document.body.classList.add('is-active');
+          if(!frameId) loop();
+        }
+        idleTimer = setTimeout(() => {
+          document.body.classList.remove('is-active');
+          cancelAnimationFrame(frameId);
+          frameId = null;
+        }, IDLE_AFTER_MS);
+      }
+
+      function loop() {
+        drawMatrix();
+        frameId = requestAnimationFrame(loop);
+      }
+
+      ['mousemove','mousedown','keydown','wheel','touchstart'].forEach(ev =>
+        window.addEventListener(ev, wake, {passive:true})
+      );
+      wake();
+    })();
+
+    (function(){
+      const sb = document.querySelector('.sidebar');
+      const backdrop = document.createElement('div');
+      backdrop.className = 'sidebar-backdrop';
+      backdrop.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(backdrop);
+      const tab = document.createElement('div');
+      tab.className = 'sidebar-tab';
+      tab.setAttribute('aria-label', 'Open navigation');
+      tab.setAttribute('role', 'button');
+      tab.setAttribute('tabindex', '0');
+      tab.textContent = '☰';
+      document.body.appendChild(tab);
+      let hideTimer = null;
+      function openSidebar(){
+        clearTimeout(hideTimer);
+        sb.classList.add('open');
+        backdrop.classList.add('open');
+        tab.classList.add('hidden');
+      }
+      function closeSidebar(delay){
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => {
+          sb.classList.remove('open');
+          backdrop.classList.remove('open');
+          tab.classList.remove('hidden');
+        }, delay || 0);
+      }
+      tab.addEventListener('click', openSidebar);
+      tab.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openSidebar(); } });
+      tab.addEventListener('mouseenter', openSidebar);
+      sb.addEventListener('mouseleave', () => closeSidebar(200));
+      sb.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+      backdrop.addEventListener('click', () => closeSidebar(0));
+      sb.querySelectorAll('.side-item').forEach(item => {
+        item.addEventListener('click', () => closeSidebar(300));
+      });
+    })();
+  </script>
+</body>
+</html>
